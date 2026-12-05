@@ -1,0 +1,1084 @@
+/*!
+ * Nocturne – a cinematic theme for Jellyfin 12 (modern layout)
+ * License: MIT · Fonts: Outfit & Inter (SIL Open Font License 1.1)
+ */
+
+/* ======================================================================
+   Fonts
+   ====================================================================== */
+@font-face {
+    font-family: 'Nocturne Display';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('fonts/outfit.woff2') format('woff2-variations');
+}
+@font-face {
+    font-family: 'Nocturne Text';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('fonts/inter.woff2') format('woff2-variations');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Nocturne Text';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('fonts/inter-ext.woff2') format('woff2-variations');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ======================================================================
+   Tokens
+   ====================================================================== */
+:root {
+    --nt-bg: #06070b;
+    --nt-bg-2: #0d0f17;
+    --nt-surface: rgba(255, 255, 255, 0.06);
+    --nt-surface-2: rgba(255, 255, 255, 0.1);
+    --nt-line: rgba(255, 255, 255, 0.1);
+    --nt-text: #f4f4f7;
+    --nt-text-dim: rgba(236, 237, 245, 0.64);
+    --nt-text-faint: rgba(236, 237, 245, 0.42);
+    --nt-accent: #8d7dff;
+    --nt-accent-ch: 141 125 255;
+    --nt-radius: 8px;
+    --nt-radius-lg: 14px;
+    --nt-rail-w: 76px;
+    --nt-rail-w-open: 248px;
+    --nt-bottom-h: 62px;
+    --nt-gutter: max(3.3vw, 28px);
+    --nt-font-display: 'Nocturne Display', 'Nocturne Text', system-ui, sans-serif;
+    --nt-font-text: 'Nocturne Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --nt-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Feed our palette into Jellyfin's MUI theme variables (beats `[data-theme]` by specificity). */
+html.nocturne[data-theme],
+html.nocturne {
+    --jf-palette-background-default: var(--nt-bg);
+    --jf-palette-background-defaultChannel: 6 7 11;
+    --jf-palette-background-paper: #12141d;
+    --jf-palette-background-paperChannel: 18 20 29;
+    --jf-palette-primary-main: var(--nt-accent);
+    --jf-palette-primary-light: color-mix(in srgb, var(--nt-accent) 75%, white);
+    --jf-palette-primary-dark: color-mix(in srgb, var(--nt-accent) 75%, black);
+    --jf-palette-primary-contrastText: #fff;
+    --jf-palette-primary-mainChannel: var(--nt-accent-ch);
+    --jf-palette-primary-lightChannel: var(--nt-accent-ch);
+    --jf-palette-primary-darkChannel: var(--nt-accent-ch);
+    --jf-palette-primary-contrastTextChannel: 255 255 255;
+    --jf-palette-secondary-main: var(--nt-accent);
+    --jf-palette-secondary-mainChannel: var(--nt-accent-ch);
+    --jf-palette-secondary-contrastText: #fff;
+    --jf-palette-text-primaryChannel: 244 244 247;
+    --jf-palette-text-secondaryChannel: 236 237 245;
+    --jf-palette-action-active: #fff;
+    --jf-palette-action-activeChannel: 255 255 255;
+    --jf-palette-action-hover: rgba(255, 255, 255, 0.08);
+    --jf-palette-action-selected: rgba(255, 255, 255, 0.12);
+    --jf-palette-action-selectedChannel: 255 255 255;
+    --jf-palette-action-focus: rgba(255, 255, 255, 0.12);
+    --jf-palette-text-primary: var(--nt-text);
+    --jf-palette-text-secondary: var(--nt-text-dim);
+    --jf-palette-divider: var(--nt-line);
+    --jf-palette-AppBar-defaultBg: rgba(6, 7, 11, 0.72);
+    --jf-palette-AppBar-transparentBg: transparent;
+    --jf-card-borderRadius: var(--nt-radius);
+}
+
+/* ======================================================================
+   Base
+   ====================================================================== */
+html.nocturne,
+html.nocturne body {
+    background-color: var(--nt-bg);
+    color: var(--nt-text);
+    font-family: var(--nt-font-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+html.nocturne body {
+    background-image: radial-gradient(120% 70% at 85% -10%, rgba(76, 64, 160, 0.16), transparent 60%);
+    background-attachment: fixed;
+}
+
+html.nocturne .skinBody,
+html.nocturne .page,
+html.nocturne .backgroundContainer {
+    background-color: transparent;
+}
+
+html.nocturne .MuiTypography-root,
+html.nocturne .MuiButton-root,
+html.nocturne .MuiMenuItem-root,
+html.nocturne .MuiListItemText-primary,
+html.nocturne .MuiInputBase-root,
+html.nocturne button,
+html.nocturne input,
+html.nocturne select,
+html.nocturne textarea {
+    font-family: var(--nt-font-text);
+}
+
+html.nocturne h1,
+html.nocturne h2,
+html.nocturne h3,
+html.nocturne .sectionTitle,
+html.nocturne .itemName,
+html.nocturne .pageTitle {
+    font-family: var(--nt-font-display);
+    letter-spacing: 0.005em;
+}
+
+html.nocturne * {
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+html.nocturne ::selection {
+    background: color-mix(in srgb, var(--nt-accent) 55%, transparent);
+}
+
+/* ======================================================================
+   App bar (MUI header of the modern layout)
+   ====================================================================== */
+html.nocturne header.MuiAppBar-root {
+    background-color: transparent;
+    background-image: linear-gradient(to bottom, rgba(6, 7, 11, 0.7), rgba(6, 7, 11, 0));
+    box-shadow: none;
+    transition: background-color 0.3s var(--nt-ease), backdrop-filter 0.3s var(--nt-ease), left 0.25s var(--nt-ease);
+}
+
+html.nocturne header.MuiAppBar-root.MuiAppBar-colorDefault {
+    background-color: rgba(6, 7, 11, 0.72);
+    background-image: none;
+    -webkit-backdrop-filter: saturate(140%) blur(18px);
+    backdrop-filter: saturate(140%) blur(18px);
+    box-shadow: 0 1px 0 var(--nt-line);
+}
+
+html.nocturne header.MuiAppBar-root .MuiButton-root {
+    text-transform: none;
+    font-weight: 500;
+    border-radius: 999px;
+    padding-inline: 0.9em;
+}
+
+html.nocturne header.MuiAppBar-root .MuiIconButton-root {
+    color: var(--nt-text);
+    opacity: 0.85;
+}
+
+html.nocturne header.MuiAppBar-root .MuiIconButton-root:hover {
+    opacity: 1;
+    background-color: var(--nt-surface-2);
+}
+
+html.nocturne .MuiAvatar-root {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--nt-accent) 80%, #fff), color-mix(in srgb, var(--nt-accent) 60%, #000));
+    color: #fff;
+}
+
+/* Menus, dialogs */
+html.nocturne .MuiPaper-root.MuiMenu-paper,
+html.nocturne .MuiPopover-paper,
+html.nocturne .MuiDrawer-paper {
+    background-color: rgba(18, 20, 29, 0.92);
+    background-image: none;
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    border: 1px solid var(--nt-line);
+}
+
+html.nocturne .MuiMenu-paper {
+    border-radius: var(--nt-radius-lg);
+}
+
+html.nocturne .dialog,
+html.nocturne .actionSheet {
+    background-color: #12141d;
+    border-radius: var(--nt-radius-lg);
+}
+
+/* ======================================================================
+   Navigation rail (desktop)
+   ====================================================================== */
+#nt-rail {
+    display: none;
+}
+
+html.nt-rail-on #nt-rail {
+    display: block;
+    position: fixed;
+    z-index: 1101; /* above MUI app bar (1100) */
+    inset: 0 auto 0 0;
+    width: var(--nt-rail-w);
+    font-family: var(--nt-font-text);
+    transition: width 0.28s var(--nt-ease);
+}
+
+html.nt-rail-on #nt-rail:hover,
+html.nt-rail-on #nt-rail:focus-within {
+    width: var(--nt-rail-w-open);
+}
+
+#nt-rail .nt-rail-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(6, 7, 11, 0.55), rgba(6, 7, 11, 0));
+    pointer-events: none;
+    transition: background 0.28s var(--nt-ease), box-shadow 0.28s var(--nt-ease);
+}
+
+#nt-rail:hover .nt-rail-scrim,
+#nt-rail:focus-within .nt-rail-scrim {
+    background: linear-gradient(to right, rgba(6, 7, 11, 0.97) 0%, rgba(6, 7, 11, 0.9) 70%, rgba(6, 7, 11, 0.6) 100%);
+    box-shadow: 40px 0 80px rgba(0, 0, 0, 0.55);
+}
+
+#nt-rail .nt-rail-inner {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+}
+
+#nt-rail .nt-rail-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#nt-rail .nt-rail-sep {
+    height: 1px;
+    margin: 4px 22px;
+    background: var(--nt-line);
+}
+
+#nt-rail .nt-rail-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 46px;
+    padding: 0 0 0 26px;
+    color: var(--nt-text);
+    opacity: 0.62;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: opacity 0.18s, background-color 0.18s;
+}
+
+#nt-rail .nt-rail-item:hover,
+#nt-rail .nt-rail-item:focus-visible {
+    opacity: 1;
+    background: linear-gradient(to right, var(--nt-surface-2), transparent);
+    outline: none;
+}
+
+#nt-rail .nt-rail-item.is-active {
+    opacity: 1;
+}
+
+#nt-rail .nt-rail-item.is-active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 11px;
+    bottom: 11px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--nt-text);
+}
+
+#nt-rail .nt-nav-icon,
+#nt-bottomnav .nt-nav-icon {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    font-size: 23px;
+    line-height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#nt-rail svg,
+#nt-bottomnav svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#nt-rail .is-active svg,
+#nt-bottomnav .is-active svg {
+    stroke-width: 2.1;
+}
+
+#nt-rail .nt-rail-item[data-key="home"].is-active svg,
+#nt-bottomnav .nt-bottom-item[data-key="home"].is-active svg,
+#nt-rail .nt-rail-item[data-key="favorites"].is-active svg {
+    fill: currentColor;
+}
+
+#nt-rail .nt-nav-label {
+    font-size: 15px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.2s, transform 0.25s var(--nt-ease);
+}
+
+#nt-rail:hover .nt-nav-label,
+#nt-rail:focus-within .nt-nav-label {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.05s;
+}
+
+/* Make room for the rail */
+html.nt-rail-on #reactRoot {
+    padding-left: var(--nt-rail-w);
+}
+
+html.nt-rail-on header.MuiAppBar-root {
+    left: var(--nt-rail-w);
+    right: 0;
+    width: auto;
+}
+
+/* The rail replaces the server button + library links in the app bar … */
+html.nt-rail-on header.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root {
+    visibility: hidden;
+}
+
+/* … and the search icon */
+html.nt-rail-on header.MuiAppBar-root a[href="#/search"] {
+    display: none;
+}
+
+/* ======================================================================
+   Bottom navigation (phones)
+   ====================================================================== */
+#nt-bottomnav {
+    display: none;
+}
+
+html.nt-bottomnav-on #nt-bottomnav {
+    position: fixed;
+    z-index: 1101;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: stretch;
+    height: calc(var(--nt-bottom-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(8, 9, 14, 0.86);
+    -webkit-backdrop-filter: saturate(150%) blur(20px);
+    backdrop-filter: saturate(150%) blur(20px);
+    border-top: 1px solid var(--nt-line);
+    font-family: var(--nt-font-text);
+}
+
+#nt-bottomnav .nt-bottom-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--nt-text);
+    opacity: 0.55;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#nt-bottomnav .nt-bottom-item.is-active {
+    opacity: 1;
+}
+
+#nt-bottomnav .nt-nav-label {
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+/* Search and the drawer button live in the bottom bar now ("More" opens the drawer) */
+html.nt-bottomnav-on header.MuiAppBar-root a[href="#/search"],
+html.nt-bottomnav-on header.MuiAppBar-root > .MuiToolbar-root:first-child > button.MuiIconButton-root:first-child {
+    display: none;
+}
+
+html.nt-bottomnav-on #reactRoot {
+    padding-bottom: calc(var(--nt-bottom-h) + env(safe-area-inset-bottom, 0px));
+}
+
+html.nt-bottomnav-on .nowPlayingBar {
+    bottom: calc(var(--nt-bottom-h) + env(safe-area-inset-bottom, 0px));
+}
+
+/* ======================================================================
+   Hero spotlight (home page)
+   ====================================================================== */
+html.nt-hero-on .backdropContainer,
+html.nt-hero-on .backgroundContainer.withBackdrop {
+    display: none;
+}
+
+.nt-hero {
+    position: relative;
+    height: min(86vh, 54vw);
+    min-height: 460px;
+    margin-bottom: -7vh;
+    overflow: hidden;
+    color: #fff;
+    isolation: isolate;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.nt-hero-slides,
+.nt-slide,
+.nt-slide-media,
+.nt-slide-blur,
+.nt-slide-img,
+.nt-slide-shade {
+    position: absolute;
+    inset: 0;
+}
+
+.nt-slide {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.1s var(--nt-ease), visibility 0s linear 1.1s;
+}
+
+.nt-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 1.1s var(--nt-ease), visibility 0s;
+    z-index: 1;
+}
+
+.nt-slide-media {
+    opacity: 0;
+    transition: opacity 0.8s var(--nt-ease);
+}
+
+.nt-slide-media.is-loaded {
+    opacity: 1;
+}
+
+/* Soft, blurred copy of the backdrop on the left – the sharp image fades in towards the right. */
+.nt-slide-blur {
+    background-size: cover;
+    background-position: center;
+    filter: blur(34px) saturate(120%) brightness(0.75);
+    transform: scale(1.15);
+}
+
+.nt-slide-img {
+    left: 22%;
+    background-size: cover;
+    background-position: center 25%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 18%, #000 42%);
+    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 18%, #000 42%);
+    transform-origin: 65% 40%;
+}
+
+.nt-slide.is-active .nt-slide-img {
+    animation: nt-kenburns calc(var(--nt-interval, 9s) + 2s) linear forwards;
+}
+
+.nt-hero.is-paused .nt-slide.is-active .nt-slide-img,
+.nt-hero.is-paused .nt-hero-dot.is-active span {
+    animation-play-state: paused;
+}
+
+@keyframes nt-kenburns {
+    from { transform: scale(1.02); }
+    to { transform: scale(1.085); }
+}
+
+.nt-slide-shade {
+    bottom: -2px;
+    pointer-events: none;
+    background:
+        linear-gradient(to top, var(--nt-bg) 0%, rgba(6, 7, 11, 0.85) 9%, rgba(6, 7, 11, 0) 38%),
+        linear-gradient(to right, rgba(6, 7, 11, 0.82) 0%, rgba(6, 7, 11, 0.55) 28%, rgba(6, 7, 11, 0) 58%),
+        linear-gradient(to bottom, rgba(6, 7, 11, 0.45) 0%, rgba(6, 7, 11, 0) 18%);
+}
+
+.nt-slide-content {
+    position: absolute;
+    z-index: 3;
+    left: calc(var(--nt-rail-w) + var(--nt-gutter));
+    bottom: 26%;
+    width: min(42vw, 640px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+html:not(.nt-rail-on) .nt-slide-content {
+    left: var(--nt-gutter);
+}
+
+.nt-slide.is-active .nt-slide-content > * {
+    animation: nt-rise 0.9s var(--nt-ease) both;
+}
+
+.nt-slide.is-active .nt-slide-content > :nth-child(2) { animation-delay: 0.08s; }
+.nt-slide.is-active .nt-slide-content > :nth-child(3) { animation-delay: 0.14s; }
+.nt-slide.is-active .nt-slide-content > :nth-child(4) { animation-delay: 0.2s; }
+
+@keyframes nt-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+.nt-hero-title {
+    margin: 0;
+    font-family: var(--nt-font-display);
+    font-size: clamp(2.2rem, 4.2vw, 4.4rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.45);
+}
+
+.nt-hero-title-logo {
+    line-height: 0;
+}
+
+.nt-hero-title-logo img {
+    display: block;
+    max-width: min(30vw, 440px);
+    max-height: min(15vh, 150px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    object-position: left bottom;
+    filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.5));
+}
+
+.nt-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-size: clamp(0.9rem, 1.05vw, 1.05rem);
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.nt-hero-meta .nt-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.nt-badge {
+    padding: 1px 7px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 4px;
+    font-size: 0.82em;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.nt-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.nt-rating svg {
+    width: 1em;
+    height: 1em;
+    fill: #f5c451;
+}
+
+.nt-hero-overview {
+    margin: 0;
+    font-size: clamp(1rem, 1.3vw, 1.28rem);
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.88);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+}
+
+.nt-hero-actions,
+.nt-hero-actions.itemsContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 6px 0 0;
+}
+
+.nt-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 50px;
+    padding: 0 26px 0 22px;
+    border: 0;
+    border-radius: 6px;
+    font-family: var(--nt-font-text);
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.18s var(--nt-ease), background-color 0.18s, box-shadow 0.18s;
+}
+
+.nt-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+.nt-btn:active {
+    transform: scale(0.97);
+}
+
+.nt-btn-primary {
+    background: #fff;
+    color: #0a0b10;
+}
+
+.nt-btn-primary svg {
+    fill: currentColor;
+}
+
+.nt-btn-primary:hover,
+.nt-btn-primary:focus-visible {
+    background: rgba(255, 255, 255, 0.86);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+.nt-btn-glass {
+    background: rgba(118, 112, 150, 0.42);
+    color: #fff;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.nt-btn-glass svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.nt-btn-glass:hover,
+.nt-btn-glass:focus-visible {
+    background: rgba(140, 134, 175, 0.55);
+    outline: none;
+}
+
+/* Dots */
+.nt-hero-dots {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    bottom: calc(7vh + 34px);
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding-left: var(--nt-rail-w);
+}
+
+html:not(.nt-rail-on) .nt-hero-dots {
+    padding-left: 0;
+}
+
+.nt-hero-dot {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: width 0.35s var(--nt-ease);
+}
+
+.nt-hero-dot::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.38);
+    transform: translate(-50%, -50%);
+    transition: width 0.35s var(--nt-ease), background-color 0.2s;
+}
+
+.nt-hero-dot:focus-visible {
+    outline: none;
+}
+
+.nt-hero-dot:focus-visible::before {
+    box-shadow: 0 0 0 2px var(--nt-accent);
+}
+
+.nt-hero-dot:hover::before {
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.nt-hero-dot.is-active {
+    width: 40px;
+}
+
+.nt-hero-dot.is-active::before {
+    width: 32px;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.nt-hero-dot span {
+    display: none;
+}
+
+.nt-hero-dot.is-active span {
+    display: block;
+    position: absolute;
+    left: 4px;
+    top: 7px;
+    height: 8px;
+    width: 0;
+    border-radius: 99px;
+    background: #fff;
+    animation: nt-progress var(--nt-interval, 9s) linear forwards;
+}
+
+@keyframes nt-progress {
+    from { width: 8px; }
+    to { width: 32px; }
+}
+
+/* Phones: poster-like hero, content centered at the bottom */
+@media (max-width: 899.95px) {
+    .nt-hero {
+        height: min(78vh, 150vw);
+        min-height: 420px;
+        margin-bottom: -5vh;
+    }
+
+    .nt-slide-img {
+        left: 0;
+        background-position: 62% center;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .nt-slide-blur {
+        display: none;
+    }
+
+    .nt-slide-shade {
+        background:
+            linear-gradient(to top, var(--nt-bg) 0%, rgba(6, 7, 11, 0.92) 20%, rgba(6, 7, 11, 0.35) 48%, rgba(6, 7, 11, 0) 64%),
+            linear-gradient(to bottom, rgba(6, 7, 11, 0.6) 0%, rgba(6, 7, 11, 0) 22%);
+    }
+
+    .nt-slide-content,
+    html:not(.nt-rail-on) .nt-slide-content {
+        left: 20px;
+        right: 20px;
+        bottom: calc(2vh + 44px);
+        width: auto;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+    }
+
+    .nt-hero-title-logo img {
+        max-width: 72vw;
+        max-height: 17vh;
+        object-position: center bottom;
+    }
+
+    .nt-hero-overview {
+        font-size: 0.95rem;
+        -webkit-line-clamp: 2;
+    }
+
+    .nt-hero-meta {
+        justify-content: center;
+        font-size: 0.85rem;
+    }
+
+    .nt-hero-actions {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .nt-btn {
+        height: 46px;
+        flex: 1 1 0;
+        max-width: 220px;
+        justify-content: center;
+        padding: 0 16px;
+        font-size: 0.95rem;
+    }
+
+    .nt-hero-dots,
+    html:not(.nt-rail-on) .nt-hero-dots {
+        bottom: calc(2vh + 8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nt-slide.is-active .nt-slide-img,
+    .nt-slide.is-active .nt-slide-content > * {
+        animation: none;
+    }
+}
+
+/* ======================================================================
+   Home sections
+   ====================================================================== */
+html.nocturne .homeSectionsContainer {
+    position: relative;
+    z-index: 2;
+}
+
+/* "My Media" is redundant once the rail / bottom bar lists the libraries */
+html.nt-hide-mymedia.nt-rail-on .homeSectionsContainer .verticalSection:has(.card[data-type="CollectionFolder"]),
+html.nt-hide-mymedia.nt-bottomnav-on .homeSectionsContainer .verticalSection:has(.card[data-type="CollectionFolder"]),
+html.nt-hide-mymedia.nt-rail-on .homeSectionsContainer .verticalSection:has(.homeLibraryButton),
+html.nt-hide-mymedia.nt-bottomnav-on .homeSectionsContainer .verticalSection:has(.homeLibraryButton) {
+    display: none;
+}
+
+html.nocturne .verticalSection {
+    margin-bottom: 1.6em;
+}
+
+html.nocturne .sectionTitle,
+html.nocturne .sectionTitle-cards {
+    font-size: clamp(1.15rem, 1.45vw, 1.5rem);
+    font-weight: 600;
+    color: var(--nt-text);
+    margin-bottom: 0.35em;
+}
+
+html.nocturne .sectionTitleContainer .material-icons.chevron_right {
+    color: var(--nt-text-faint);
+    transition: transform 0.2s var(--nt-ease), color 0.2s;
+}
+
+html.nocturne .sectionTitleTextButton:hover .material-icons.chevron_right {
+    color: var(--nt-text);
+    transform: translateX(3px);
+}
+
+/* Scroll buttons */
+html.nocturne .emby-scrollbuttons-button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--nt-surface);
+    color: var(--nt-text);
+    transition: background-color 0.2s;
+}
+
+html.nocturne .emby-scrollbuttons-button:hover:not([disabled]) {
+    background: var(--nt-surface-2);
+}
+
+/* ======================================================================
+   Cards
+   ====================================================================== */
+html.nocturne .cardScalable,
+html.nocturne .cardImageContainer,
+html.nocturne .cardContent,
+html.nocturne .cardOverlayContainer,
+html.nocturne .blurhash-canvas {
+    border-radius: var(--nt-radius);
+}
+
+html.nocturne .cardScalable {
+    overflow: hidden;
+    background-color: var(--nt-bg-2);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+    transition: transform 0.28s var(--nt-ease), box-shadow 0.28s var(--nt-ease);
+}
+
+@media (hover: hover) {
+    html.nocturne .card-hoverable:hover .cardScalable {
+        transform: translateY(-4px);
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 18px 36px rgba(0, 0, 0, 0.55);
+    }
+}
+
+html.nocturne .card:focus .cardScalable,
+html.nocturne .card.show-focus:focus .cardScalable {
+    box-shadow: 0 0 0 3px var(--nt-accent);
+}
+
+html.nocturne .cardOverlayContainer {
+    background: linear-gradient(to top, rgba(6, 7, 11, 0.85), rgba(6, 7, 11, 0.15) 55%, rgba(6, 7, 11, 0.05));
+}
+
+html.nocturne .cardOverlayButton-centered,
+html.nocturne .cardOverlayFab-primary {
+    background: rgba(255, 255, 255, 0.92);
+    color: #0a0b10;
+}
+
+html.nocturne .cardText {
+    font-size: 0.9em;
+    color: var(--nt-text-dim);
+}
+
+html.nocturne .cardText-first {
+    color: var(--nt-text);
+    font-weight: 500;
+}
+
+html.nocturne .cardTextCentered {
+    text-align: left;
+    padding-left: 2px;
+}
+
+html.nocturne .countIndicator,
+html.nocturne .playedIndicator,
+html.nocturne .indicator {
+    background: var(--nt-accent);
+    color: #fff;
+    font-weight: 600;
+}
+
+html.nocturne .itemProgressBarForeground,
+html.nocturne .playbackProgress .itemProgressBarForeground {
+    background-color: var(--nt-accent);
+}
+
+html.nocturne .itemProgressBar {
+    background: rgba(255, 255, 255, 0.18);
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+/* ======================================================================
+   Generic controls
+   ====================================================================== */
+html.nocturne .emby-button.raised,
+html.nocturne .button-submit {
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+html.nocturne .button-submit {
+    background: var(--nt-accent);
+    color: #fff;
+}
+
+html.nocturne .emby-input,
+html.nocturne .emby-select,
+html.nocturne .emby-textarea {
+    border-radius: 6px;
+    background-color: var(--nt-surface);
+    border-color: var(--nt-line);
+}
+
+html.nocturne .paperList,
+html.nocturne .visualCardBox {
+    background-color: var(--nt-surface);
+    border-radius: var(--nt-radius-lg);
+}
+
+/* ======================================================================
+   Item details page
+   ====================================================================== */
+html.nocturne .detailRibbon {
+    background: transparent;
+}
+
+html.nocturne .detailPageWrapperContainer {
+    background-color: transparent;
+}
+
+/* The page's own backdrop already fills the top; the blurred global one behind would hurt readability */
+html.nocturne body:has(.itemDetailPage:not(.hide)) .backdropContainer {
+    display: none;
+}
+
+/* Full-bleed backdrop that melts into the page instead of ending in a hard edge */
+html.nocturne .itemDetailPage .itemBackdrop {
+    position: relative;
+    height: 62vh;
+    min-height: 320px;
+    margin-top: calc(-1 * var(--nt-header-h, 48px));
+    background-position: center 20%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, rgba(0, 0, 0, 0.6) 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 45%, rgba(0, 0, 0, 0.6) 72%, transparent 100%);
+}
+
+html.nt-rail-on .itemDetailPage .itemBackdrop {
+    margin-left: calc(-1 * var(--nt-rail-w));
+}
+
+html.nocturne .itemDetailPage .itemBackdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(6, 7, 11, 0.75) 0%, rgba(6, 7, 11, 0.2) 45%, rgba(6, 7, 11, 0) 70%);
+    pointer-events: none;
+}
+
+@media (max-width: 899.95px) {
+    html.nocturne .itemDetailPage .itemBackdrop {
+        height: 46vh;
+    }
+
+    html.nocturne .itemDetailPage .itemBackdrop::after {
+        display: none;
+    }
+}
+
+html.nocturne .detailPagePrimaryContainer .itemName,
+html.nocturne .detailPagePrimaryContainer h1 {
+    font-weight: 600;
+}
+
+html.nocturne .mainDetailButtons .detailButton,
+html.nocturne .btnPlay.detailButton {
+    border-radius: 50%;
+}
+
+html.nocturne .detailImageContainer .card .cardScalable {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>Nocturne Theme</title>
+</head>
+<body>
+<div id="nocturneConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <div data-role="content">
+        <div class="content-primary">
+            <h2 class="sectionTitle">Nocturne Theme</h2>
+            <p class="fieldDescription" style="margin-bottom:2em">
+                Benötigt das Plugin <b>File Transformation</b>. Wenn du den Hero-Bereich nutzt, deaktiviere bzw. deinstalliere <b>Media Bar</b>, sonst gibt es zwei Slider.
+                Änderungen werden nach einem Neuladen der Seite (F5) sichtbar. „Theme aktiv“ braucht einen Server-Neustart.
+            </p>
+
+            <form id="nocturneConfigForm">
+                <h3 class="sectionTitle sectionTitle-cards">Allgemein</h3>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="Enabled" />
+                        <span>Theme aktiv</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Bindet Nocturne in die Weboberfläche ein.</div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel" for="AccentColor">Akzentfarbe</label>
+                    <input is="emby-input" type="color" id="AccentColor" style="height:3em;padding:.2em" />
+                    <div class="fieldDescription">Farbe für Fortschrittsbalken, Markierungen und Schaltflächen.</div>
+                </div>
+
+                <h3 class="sectionTitle sectionTitle-cards" style="margin-top:2em">Navigation</h3>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="NavEnabled" />
+                        <span>Navigationsleiste anzeigen</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Am Computer eine schmale Leiste links, am Handy eine Leiste unten.</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="HideMyMedia" />
+                        <span>„Meine Medien“ auf der Startseite ausblenden</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Die Bibliotheken stehen ja schon in der Navigation.</div>
+                </div>
+
+                <h3 class="sectionTitle sectionTitle-cards" style="margin-top:2em">Hero-Bereich (Startseite)</h3>
+
+                <div class="checkboxContainer">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="HeroEnabled" />
+                        <span>Hero-Bereich anzeigen</span>
+                    </label>
+                </div>
+
+                <div class="selectContainer">
+                    <label class="selectLabel" for="HeroSource">Inhalte</label>
+                    <select is="emby-select" id="HeroSource">
+                        <option value="random">Zufällig</option>
+                        <option value="latest">Zuletzt hinzugefügt</option>
+                        <option value="favorites">Favoriten des Benutzers</option>
+                        <option value="collection">Aus einer Sammlung</option>
+                    </select>
+                </div>
+
+                <div class="inputContainer" id="collectionContainer">
+                    <input is="emby-input" type="text" id="HeroCollectionName" label="Name der Sammlung" />
+                    <div class="fieldDescription">Zum Beispiel eine Sammlung „Startseite“, in die du die Titel legst, die oben erscheinen sollen.</div>
+                </div>
+
+                <div class="selectContainer">
+                    <label class="selectLabel" for="HeroItemTypes">Typen</label>
+                    <select is="emby-select" id="HeroItemTypes">
+                        <option value="Movie,Series">Filme und Serien</option>
+                        <option value="Movie">Nur Filme</option>
+                        <option value="Series">Nur Serien</option>
+                    </select>
+                </div>
+
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" id="HeroMaxItems" min="1" max="20" label="Anzahl Titel" />
+                </div>
+
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" id="HeroInterval" min="3" max="60" label="Sekunden pro Titel" />
+                </div>
+
+                <div class="checkboxContainer">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="HeroHideWatched" />
+                        <span>Bereits gesehene Titel weglassen</span>
+                    </label>
+                </div>
+
+                <div style="margin-top:2em">
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                        <span>Speichern</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            const pluginId = '09a337a9-3962-401b-af8f-0d485b1146e7';
+            const page = document.querySelector('#nocturneConfigPage');
+            const checks = ['Enabled', 'NavEnabled', 'HideMyMedia', 'HeroEnabled', 'HeroHideWatched'];
+            const values = ['AccentColor', 'HeroSource', 'HeroCollectionName', 'HeroItemTypes', 'HeroMaxItems', 'HeroInterval'];
+
+            function toggleCollection() {
+                page.querySelector('#collectionContainer').style.display =
+                    page.querySelector('#HeroSource').value === 'collection' ? '' : 'none';
+            }
+
+            page.addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    checks.forEach(function (k) { page.querySelector('#' + k).checked = !!config[k]; });
+                    values.forEach(function (k) { page.querySelector('#' + k).value = config[k] ?? ''; });
+                    toggleCollection();
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+
+            page.querySelector('#HeroSource').addEventListener('change', toggleCollection);
+
+            page.querySelector('#nocturneConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    checks.forEach(function (k) { config[k] = page.querySelector('#' + k).checked; });
+                    values.forEach(function (k) { config[k] = page.querySelector('#' + k).value; });
+                    config.HeroMaxItems = Math.min(20, Math.max(1, parseInt(config.HeroMaxItems, 10) || 8));
+                    config.HeroInterval = Math.min(60, Math.max(3, parseInt(config.HeroInterval, 10) || 9));
+                    ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                });
+                return false;
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

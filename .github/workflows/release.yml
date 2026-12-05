@@ -1,0 +1,78 @@
+# Builds the plugin when a version tag is pushed (e.g. v1.0.1.0), publishes the zip as a
+# GitHub release and adds the version to manifest.json, the plugin repository Jellyfin reads.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Read version and changelog
+        id: meta
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag must look like v1.2.3.4 (Jellyfin needs four numbers), got $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          # actions/checkout turns annotated tags into lightweight ones; fetch the real tag for its message
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          NOTES="$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/^-----BEGIN PGP/,$d')"
+          [ -n "$NOTES" ] || NOTES="Version $VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          { echo 'notes<<NOTES_EOF'; echo "$NOTES"; echo 'NOTES_EOF'; } >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: ./build.sh "${{ steps.meta.outputs.version }}"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ steps.meta.outputs.notes }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/nocturne-theme_${{ steps.meta.outputs.version }}.zip" \
+            --title "Nocturne ${{ steps.meta.outputs.version }}" \
+            --notes "$NOTES" \
+            --verify-tag
+
+      - name: Add version to manifest.json
+        env:
+          NOTES: ${{ steps.meta.outputs.notes }}
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          ZIP="dist/nocturne-theme_${VERSION}.zip"
+          git fetch origin main
+          git checkout -B main origin/main
+          python3 scripts/update_manifest.py \
+            --manifest manifest.json \
+            --version "$VERSION" \
+            --checksum "$(md5sum "$ZIP" | cut -d' ' -f1)" \
+            --url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/nocturne-theme_${VERSION}.zip" \
+            --changelog "$NOTES"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "manifest: add ${VERSION}"
+          git push origin main

@@ -1,0 +1,92 @@
+# Nocturne – ein kinoreifes Theme für Jellyfin 12
+
+Nocturne macht aus der Jellyfin-Weboberfläche einen dunklen, filmischen Streaming-Look:
+
+- **Hero-Bereich** auf der Startseite: großes Hintergrundbild, links weich verschwommen, mit Titel-Logo, Infos, „Abspielen“ und „Mehr Infos“. Wechselt automatisch, mit Fortschrittsanzeige in den Punkten. Am Handy wischen, am PC mit den Punkten oder den Pfeiltasten wechseln.
+- **Navigationsleiste**: am PC eine schmale Icon-Leiste links, die beim Drüberfahren ausklappt. Am Handy eine Leiste unten (Startseite, Suche, Bibliotheken, Mehr).
+- **Neuer Look überall**: eigene Schriften (Outfit, Inter), dunkle Farben mit Akzentfarbe, abgerundete Karten mit Hover-Effekt, Detailseiten mit Hintergrundbild, das sanft in die Seite übergeht.
+- **Einstellungen im Dashboard** (Dashboard → Plugins → Nocturne Theme).
+
+Gebaut und getestet für **Jellyfin 12.x** mit dem Standard-Layout („Auto“).
+
+![Nocturne](assets/logo.png)
+
+## Wo es wirkt
+
+| Gerät | Wirkt? |
+|---|---|
+| Browser (PC, Mac, Tablet) | ✅ |
+| Jellyfin-App für Android | ✅ (die App zeigt die Weboberfläche des Servers) |
+| Jellyfin Media Player (Desktop) | ✅ |
+| Apple TV, Swiftfin, Android TV, Smart-TV-Apps | ❌ Diese Apps haben eine eigene Oberfläche, die kein Theme verändern kann. |
+
+## Voraussetzungen
+
+- Jellyfin **12.x**
+- Plugin **File Transformation** (aus dem gleichen Plugin-Katalog wie Media Bar)
+
+## Installation über den Plugin-Katalog (empfohlen)
+
+1. **Media Bar deaktivieren**: Dashboard → Plugins → Media Bar → *Deaktivieren* (oder deinstallieren). Sonst laufen zwei Slider übereinander. **File Transformation bleibt installiert.**
+2. Dashboard → Plugins → **Repositories** (Zahnrad bzw. „Verwalten“) → **+** und eintragen:
+   - Name: `Nocturne`
+   - URL: `https://raw.githubusercontent.com/rawkhawk0663/jellyfin-plugin-nocturne/main/manifest.json`
+3. Dashboard → Plugins → **Katalog** → **Nocturne Theme** → *Installieren*.
+4. Server bzw. Container neu starten (`docker restart jellyfin`).
+5. Browser neu laden (Strg+F5). In der Android-App die App einmal komplett schließen und neu öffnen.
+
+Updates erscheinen danach wie bei jedem anderen Plugin im Dashboard.
+
+## Manuelle Installation (ohne Katalog)
+
+1. ZIP von der [Releases-Seite](https://github.com/rawkhawk0663/jellyfin-plugin-nocturne/releases) laden.
+2. Im Plugin-Ordner (dort, wo `File Transformation_…` liegt; bei `jellyfin/jellyfin` meist `<config-volume>/plugins/`, bei linuxserver `<config-volume>/data/plugins/`) einen Ordner `Nocturne Theme_<version>` anlegen und das ZIP hineinentpacken.
+3. Container neu starten.
+
+## Einstellungen
+
+Dashboard → Plugins → Nocturne Theme:
+
+- Theme an/aus, Akzentfarbe
+- Navigationsleiste an/aus, „Meine Medien“-Zeile ausblenden
+- Hero: an/aus, Quelle (zufällig, zuletzt hinzugefügt, Favoriten, eine bestimmte Sammlung), Filme und/oder Serien, Anzahl, Sekunden pro Titel, Gesehenes weglassen
+
+Tipp: Lege eine Sammlung „Startseite“ an und wähle sie als Quelle, dann bestimmst du selbst, was oben läuft.
+
+## Deinstallieren
+
+Ordner `Nocturne Theme_…` löschen und den Container neu starten. Jellyfin sieht danach wieder aus wie vorher.
+
+## Neue Version veröffentlichen
+
+Versionsnummern haben bei Jellyfin vier Stellen. Ein Tag mit Beschreibung pushen, den Rest macht die GitHub Action (bauen, Release anlegen, `manifest.json` aktualisieren):
+
+```bash
+git tag -a v1.0.1.0 -m "Was sich geändert hat"
+git push origin v1.0.1.0
+```
+
+## Selbst bauen
+
+Benötigt das .NET 10 SDK:
+
+```bash
+./build.sh 1.0.0.0
+```
+
+Das ZIP landet in `dist/`.
+
+## Aufbau
+
+```
+web/nocturne.css        Design (Farben, Schriften, Leiste, Hero, Karten, Detailseiten)
+web/nocturne.js         Navigationsleiste + Hero-Bereich
+web/fonts/              Outfit & Inter (SIL Open Font License)
+manifest.json           Plugin-Repository für Jellyfin (wird von der Action gepflegt)
+.github/workflows/      Release-Automatik
+src/…                   .NET-Plugin: liefert die Dateien unter /Nocturne/ aus,
+                        fügt sie über File Transformation in index.html ein,
+                        Einstellungsseite im Dashboard
+```
+
+Lizenz: MIT. Die Schriften stehen unter der SIL Open Font License 1.1 (siehe `licenses/`).

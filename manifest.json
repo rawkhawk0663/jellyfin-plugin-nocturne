@@ -1,0 +1,12 @@
+[
+  {
+    "guid": "09a337a9-3962-401b-af8f-0d485b1146e7",
+    "name": "Nocturne Theme",
+    "description": "Kinoreifes Theme für den Jellyfin-Webclient: Hero-Bereich auf der Startseite, Navigationsleiste (links am PC, unten am Handy) und ein dunkler, moderner Look. Benötigt das Plugin \"File Transformation\".",
+    "overview": "Kinoreifes Theme für Jellyfin 12",
+    "owner": "rawkhawk0663",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/rawkhawk0663/jellyfin-plugin-nocturne/main/assets/logo.png",
+    "versions": []
+  }
+]
