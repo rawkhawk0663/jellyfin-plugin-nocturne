@@ -59,12 +59,11 @@ Ordner `Nocturne Theme_…` löschen und den Container neu starten. Jellyfin sie
 
 ## Neue Version veröffentlichen
 
-Versionsnummern haben bei Jellyfin vier Stellen. Ein Tag mit Beschreibung pushen, den Rest macht die GitHub Action (bauen, Release anlegen, `manifest.json` aktualisieren):
+1. In `CHANGELOG.md` oben einen Abschnitt `## 1.0.1.0` mit den Änderungen ergänzen.
+2. In `VERSION` die Nummer erhöhen (Jellyfin braucht vier Stellen, z. B. `1.0.1.0`).
+3. Nach `main` pushen.
 
-```bash
-git tag -a v1.0.1.0 -m "Was sich geändert hat"
-git push origin v1.0.1.0
-```
+Die GitHub Action baut dann das Plugin, legt Tag und Release an und trägt die Version in `manifest.json` ein. Jellyfin zeigt das Update danach im Dashboard an. Alternativ: auf GitHub unter *Actions → Release → Run workflow*.
 
 ## Selbst bauen
 
@@ -83,6 +82,7 @@ web/nocturne.css        Design (Farben, Schriften, Leiste, Hero, Karten, Details
 web/nocturne.js         Navigationsleiste + Hero-Bereich
 web/fonts/              Outfit & Inter (SIL Open Font License)
 manifest.json           Plugin-Repository für Jellyfin (wird von der Action gepflegt)
+VERSION, CHANGELOG.md   aktuelle Version und Änderungen
 .github/workflows/      Release-Automatik
 src/…                   .NET-Plugin: liefert die Dateien unter /Nocturne/ aus,
                         fügt sie über File Transformation in index.html ein,
