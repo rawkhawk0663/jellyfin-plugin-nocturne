@@ -235,8 +235,25 @@ html.nt-rail-on #nt-rail:focus-within {
 
 #nt-rail:hover .nt-rail-scrim,
 #nt-rail:focus-within .nt-rail-scrim {
-    background: linear-gradient(to right, rgba(6, 7, 11, 0.97) 0%, rgba(6, 7, 11, 0.9) 70%, rgba(6, 7, 11, 0.6) 100%);
-    box-shadow: 40px 0 80px rgba(0, 0, 0, 0.55);
+    background: rgba(6, 7, 11, 0.94);
+}
+
+/* Soft fade to the right of the open rail instead of a hard edge over the hero text */
+#nt-rail .nt-rail-scrim::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: 220px;
+    background: linear-gradient(to right, rgba(6, 7, 11, 0.94), rgba(6, 7, 11, 0.55) 45%, rgba(6, 7, 11, 0));
+    opacity: 0;
+    transition: opacity 0.28s var(--nt-ease);
+}
+
+#nt-rail:hover .nt-rail-scrim::after,
+#nt-rail:focus-within .nt-rail-scrim::after {
+    opacity: 1;
 }
 
 #nt-rail .nt-rail-inner {

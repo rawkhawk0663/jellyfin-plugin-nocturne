@@ -132,20 +132,23 @@
         return m ? `${h} ${t('h')} ${m} ${t('min')}` : `${h} ${t('h')}`;
     }
 
+    // Own outline icons per library type (Jellyfin's icon font does not have all of them).
+    const LIB_ICONS = {
+        movies: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="m3.6 8.6 15.6-4 .9 3.3-15.6 4z"/><path d="m8.2 7.4 2.6 3.1M12.9 6.2l2.6 3.1"/></svg>',
+        tvshows: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12.5" rx="1.8"/><path d="M8.5 20.5h7"/></svg>',
+        music: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 17.5V5.5l10-2v12"/><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg>',
+        musicvideos: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.8"/><path d="M11 15.5V9l4.5-1v6"/><circle cx="9.6" cy="15.5" r="1.4"/><circle cx="14.1" cy="14" r="1.4"/></svg>',
+        books: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>',
+        homevideos: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="13" height="11" rx="1.8"/><path d="m16 10.5 5-3v9l-5-3"/></svg>',
+        photos: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="1.8"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m3.5 17 5-5 4 4 2.5-2.5 5.5 5"/></svg>',
+        livetv: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="1.8"/><path d="m8 3.5 4 4.5 4-4.5"/></svg>',
+        playlists: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h7"/><path d="M15 14v6l5-3z"/></svg>',
+        boxsets: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="13" height="12" rx="1.5"/><path d="M6.5 5h11A1.5 1.5 0 0 1 19 6.5V17M10 2.5h9.5A1.5 1.5 0 0 1 21 4v10"/></svg>',
+        folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.2l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v9.3A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"/></svg>'
+    };
+
     function libraryIcon(view) {
-        switch (view.CollectionType) {
-            case 'movies': return 'movie';
-            case 'tvshows': return 'tv';
-            case 'music': return 'library_music';
-            case 'musicvideos': return 'music_video';
-            case 'books': return 'menu_book';
-            case 'homevideos': return 'video_library';
-            case 'photos': return 'photo_library';
-            case 'livetv': return 'live_tv';
-            case 'playlists': return 'queue_music';
-            case 'boxsets': return 'video_library';
-            default: return 'folder';
-        }
+        return LIB_ICONS[view.CollectionType] || LIB_ICONS.folder;
     }
 
     function libraryHref(view) {
@@ -233,7 +236,7 @@
                 viewId: v.Id,
                 label: v.Name,
                 href: libraryHref(v),
-                iconFont: libraryIcon(v)
+                icon: libraryIcon(v)
             });
         });
         return items;
@@ -254,9 +257,7 @@
     }
 
     function itemHtml(it, cls) {
-        const icon = it.icon
-            ? `<span class="nt-nav-icon">${it.icon}</span>`
-            : `<span class="nt-nav-icon material-icons ${esc(it.iconFont)}" aria-hidden="true"></span>`;
+        const icon = `<span class="nt-nav-icon">${it.icon}</span>`;
         return `<a class="${cls}" href="${esc(it.href)}" data-key="${esc(it.key)}" title="${esc(it.label)}">${icon}<span class="nt-nav-label">${esc(it.label)}</span></a>`;
     }
 
