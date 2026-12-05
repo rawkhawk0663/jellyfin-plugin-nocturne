@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/rawkhawk0663/jellyfin-plugin-nocturne/main/assets/logo.png",
     "versions": [
       {
+        "version": "1.0.1.0",
+        "changelog": "- Eigene Icons für alle Bibliothekstypen in der Navigationsleiste (u. a. fehlte das Icon bei Musik-Bibliotheken).\n- Die ausgeklappte Leiste läuft jetzt weich in den Hero-Bereich aus, statt den Text hart abzuschneiden.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/rawkhawk0663/jellyfin-plugin-nocturne/releases/download/v1.0.1.0/nocturne-theme_1.0.1.0.zip",
+        "checksum": "23f0110ff48c6f1f21231d7ed3849cfa",
+        "timestamp": "2026-12-05T22:44:50Z"
+      },
+      {
         "version": "1.0.0.0",
         "changelog": "Erste Version: Hero-Bereich auf der Startseite, Navigationsleiste (PC links, Handy unten), neuer dunkler Look, Einstellungsseite im Dashboard.",
         "targetAbi": "12.0.0.0",
