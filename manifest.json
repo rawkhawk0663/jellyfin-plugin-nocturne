@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/rawkhawk0663/jellyfin-plugin-nocturne/main/assets/logo.png",
     "versions": [
       {
+        "version": "1.4.0.0",
+        "changelog": "- Neuer Player im Kino-Layout: Titel oben links, Zurück/Play/Vorspulen gross in der Mitte (mit Sekunden im Symbol), Fortschrittsbalken über die ganze Breite mit Restzeit, unten beschriftete Knöpfe für Tempo, Folgen, Audio & Untertitel, Nächste Folge und Sleep-Timer.\n- Folgen-Panel im Player: Staffeln als Tabs, Folgen mit Bild und Fortschritt, die aktuelle ist markiert. Antippen startet die Folge.\n- Audio & Untertitel in einem gemeinsamen Panel mit zwei Spalten.\n- Tempo-Wahl von 0,5× bis 2× direkt im Player.\n- Bildschirmsperre: sperrt alle Berührungen, z. B. beim Halten des Handys. Antippen zeigt den Knopf zum Entsperren.\n- Doppeltippen links oder rechts spult zurück oder vor, jeder weitere Tipp nochmal (mit Animation).\n- Bewertungen: „Nicht mein Ding“, „Gefällt mir“ und „Lieben“ im Player und auf der Detailseite, dort mit „x % gefällt das“ über alle Benutzer. Gespeichert in Jellyfins eigener Bewertung pro Benutzer, bei Serien für die ganze Serie.\n- Am Computer lässt sich das Layout im Player umschalten (Kino oder klassisch), die Wahl gilt für den Browser. Den Standard legst du in den Einstellungen fest.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/rawkhawk0663/jellyfin-plugin-nocturne/releases/download/v1.4.0.0/nocturne-theme_1.4.0.0.zip",
+        "checksum": "f315515a0540cc434d5e45e5f3c17aca",
+        "timestamp": "2026-12-06T19:46:43Z"
+      },
+      {
         "version": "1.3.1.0",
         "changelog": "- Sleep-Timer jetzt auch für Musik und Hörbücher: Mond-Knopf im Mini-Player und in der Warteschlange, mit „Ende des Titels“.\n- Sleep-Timer läuft zuverlässig weiter, wenn der Bildschirm gesperrt oder der Browser im Hintergrund ist, und stoppt danach auch die automatisch startende nächste Folge bzw. den nächsten Titel.\n- Experimentell, standardmäßig aus: „Ton im Hintergrund“. Wird am Handy während eines Videos der Bildschirm gesperrt, läuft der Ton weiter; beim Entsperren springt das Video an die Stelle, bis zu der gehört wurde.",
         "targetAbi": "12.0.0.0",
