@@ -34,6 +34,17 @@ function starPath(cx = 12, cy = 12.6, R = 8.6, r = 3.9) {
     return d + 'z';
 }
 
+/** Two thumbs (back one cut away where the front one sits) for "love". */
+function doubleThumb(filled) {
+    // scaled to 0.76, so the stroke is widened to look like the other icons
+    const back = 'translate(-0.6 -0.4) scale(0.76)';
+    const front = 'translate(5.6 5.4) scale(0.76)';
+    const fill = filled ? ' fill="#000"' : '';
+    return `<mask id="dt" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/>`
+        + `<path d="${THUMB}" transform="${front}" fill="#000" stroke="#000" stroke-width="5.2"/></mask>`
+        + `<g stroke-width="2.37"><path d="${THUMB}" transform="${back}" mask="url(#dt)"${fill}/><path d="${THUMB}" transform="${front}"${fill}/></g>`;
+}
+
 /** Solid `base` with `hole` punched out (for filled circles/boxes with a symbol inside). */
 function cut(base, hole) {
     return `<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">`
@@ -45,6 +56,7 @@ const flip = inner => `<g transform="matrix(-1 0 0 1 24 0)">${inner}</g>`;
 
 // --- shared parts -----------------------------------------------------------------------------
 
+const THUMB = 'M7.5 10.5V20H5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1zM7.5 10.5 11 4a2 2 0 0 1 2.3 2.3l-.6 3.2h5.4a2 2 0 0 1 2 2.4l-1.3 6.4a2 2 0 0 1-2 1.7H7.5';
 const HEART = 'M12 20s-7.6-4.6-7.6-10.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.6 2.8C19.6 15.4 12 20 12 20z';
 const HOUSE = 'M4 10.2 12 3.8l8 6.4V19a1.2 1.2 0 0 1-1.2 1.2H15v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5H5.2A1.2 1.2 0 0 1 4 19z';
 const PLAY = 'M8 5.9v12.2a1.1 1.1 0 0 0 1.7.95l9.7-6.1a1.1 1.1 0 0 0 0-1.9L9.7 4.95A1.1 1.1 0 0 0 8 5.9z';
@@ -116,7 +128,15 @@ const icons = {
     star_half: `<clipPath id="h"><rect width="12" height="24"/></clipPath><path d="${starPath()}" stroke-width="1.6"/><path d="${starPath()}" fill="#000" stroke-width="1.4" clip-path="url(#h)"/>`,
     favorite: `<path d="${HEART}"/>`,
     favorite_filled: `<path d="${HEART}" fill="#000"/>`,
-    thumb_up: '<path d="M7.5 10.5V20H5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1zM7.5 10.5 11 4a2 2 0 0 1 2.3 2.3l-.6 3.2h5.4a2 2 0 0 1 2 2.4l-1.3 6.4a2 2 0 0 1-2 1.7H7.5"/>',
+    thumb_up: `<path d="${THUMB}"/>`,
+    thumb_up_filled: `<path d="${THUMB}" fill="#000"/>`,
+    thumb_down: `<path d="${THUMB}" transform="rotate(180 12 12)"/>`,
+    thumb_down_filled: `<path d="${THUMB}" transform="rotate(180 12 12)" fill="#000"/>`,
+    thumbs_love: doubleThumb(false),
+    thumbs_love_filled: doubleThumb(true),
+    lock_open: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7M12 14.5v2"/>',
+    episodes: '<rect x="3" y="8.5" width="14" height="11" rx="2.2"/><path d="M7 5.2h11.3a2.7 2.7 0 0 1 2.7 2.7v8.3"/><path d="M8.6 11.6v4.8l3.8-2.4z" fill="#000" stroke-width="1.1"/>',
+    layout: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 14.5h18M8 17h8M9.5 9.5l2.5-2 2.5 2"/>',
     watched: `${CIRCLE}<path d="m8.2 12.3 2.7 2.7 5-5.4"/>`,
 
     // playback (solid)
@@ -137,6 +157,8 @@ const icons = {
     chapter_prev: '<path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5h10a5 5 0 0 1 0 10H11"/>',
     chapter_next: flip('<path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5h10a5 5 0 0 1 0 10H11"/>'),
     replay: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/>',
+    seek_back: '<path d="M4.3 12A7.7 7.7 0 1 0 12 4.3H9.8"/><path d="M12.2 1.8 9.6 4.3l2.6 2.5"/>',
+    seek_fwd: flip('<path d="M4.3 12A7.7 7.7 0 1 0 12 4.3H9.8"/><path d="M12.2 1.8 9.6 4.3l2.6 2.5"/>'),
     shuffle: '<path d="M4 7h2.8a4 4 0 0 1 3.3 1.8l3.8 6.4a4 4 0 0 0 3.3 1.8H20M4 17h2.8a4 4 0 0 0 3.3-1.8l.4-.6M13.5 9.4l.4-.6A4 4 0 0 1 17.2 7H20"/><path d="m17.5 4.5 2.5 2.5-2.5 2.5M17.5 14.5l2.5 2.5-2.5 2.5"/>',
     repeat: '<path d="M4.5 11V9.5A2.5 2.5 0 0 1 7 7h12.5M19.5 13v1.5A2.5 2.5 0 0 1 17 17H4.5"/><path d="m16.5 4 3 3-3 3M7.5 20l-3-3 3-3"/>',
     repeat_one: '<path d="M4.5 11V9.5A2.5 2.5 0 0 1 7 7h12.5M19.5 13v1.5A2.5 2.5 0 0 1 17 17H4.5"/><path d="m16.5 4 3 3-3 3M7.5 20l-3-3 3-3M11 11l1.4-1v4.4" stroke-width="1.6"/>',

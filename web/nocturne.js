@@ -32,6 +32,10 @@
         heroTrailersMobile: false,
         sleepTimerEnabled: true,
         backgroundAudio: false,
+        playerCinema: true,
+        playerLayoutDesktop: 'cinema',
+        doubleTapSeek: true,
+        ratingsEnabled: true,
         navEnabled: true,
         hideMyMedia: true,
         accentColor: ''
@@ -53,7 +57,9 @@
             sound: 'Ton an/aus', episodes: 'Folgen', specials: 'Specials', playEp: 'abspielen', resumeEp: 'Fortsetzen',
             watched: 'Gesehen',
             sleep: 'Sleep-Timer', sleepOff: 'Aus', sleepEp: 'Ende der Folge', sleepTrack: 'Ende des Titels', sleepMin: 'Minuten',
-            sleepDone: 'Sleep-Timer: Wiedergabe angehalten', sleepSet: 'Sleep-Timer aktiv'
+            sleepDone: 'Sleep-Timer: Wiedergabe angehalten', sleepSet: 'Sleep-Timer aktiv',
+            rateDown: 'Nicht mein Ding', rateUp: 'Gefällt mir', rateLove: 'Lieben', rateClear: 'Bewertung entfernt',
+            rateStat: '{p} % gefällt das', rateStatOne: '{n} Bewertung', rateStatMany: '{n} Bewertungen'
         },
         en: {
             search: 'Search', home: 'Home', favorites: 'Favorites', more: 'More',
@@ -66,7 +72,9 @@
             sound: 'Sound on/off', episodes: 'Episodes', specials: 'Specials', playEp: 'play', resumeEp: 'Resume',
             watched: 'Watched',
             sleep: 'Sleep timer', sleepOff: 'Off', sleepEp: 'End of episode', sleepTrack: 'End of track', sleepMin: 'minutes',
-            sleepDone: 'Sleep timer: playback paused', sleepSet: 'Sleep timer on'
+            sleepDone: 'Sleep timer: playback paused', sleepSet: 'Sleep timer on',
+            rateDown: 'Not for me', rateUp: 'I like this', rateLove: 'Love this', rateClear: 'Rating removed',
+            rateStat: '{p}% like this', rateStatOne: '{n} rating', rateStatMany: '{n} ratings'
         }
     };
 
@@ -1164,6 +1172,128 @@
         setButtonLabel(page.querySelector('.mainDetailButtons .btnPlay'), playLabel(item));
         setButtonLabel(page.querySelector('.mainDetailButtons .btnPlayTrailer'), t('trailer'));
         ensureEpisodes(page, item);
+        updateDetailRating(page, item);
+    }
+
+
+    /* ------------------------------------------------------------------ */
+    /* Ratings: not for me / like / love                                    */
+    /* Stored in Jellyfin's own per-user rating (0–10), series for episodes */
+    /* ------------------------------------------------------------------ */
+
+    const RATE_VALUES = { down: 1, up: 8, love: 10 };
+    const rating = { cache: new Map(), stats: new Map() };
+
+    function rateLevel(value) {
+        if (value == null) return null;
+        if (value < 6.5) return 'down';
+        return value < 9.5 ? 'up' : 'love';
+    }
+
+    // Episodes are rated for their series, like on the streaming services.
+    function rateTarget(item) {
+        if (!item) return null;
+        if (item.Type === 'Episode' && item.SeriesId) return item.SeriesId;
+        if (item.Type === 'Season' && item.SeriesId) return item.SeriesId;
+        return item.Id;
+    }
+
+    async function getRating(targetId) {
+        if (rating.cache.has(targetId)) return rating.cache.get(targetId);
+        const data = await getJson(`UserItems/${targetId}/UserData`, { userId: userId() }).catch(() => null);
+        const level = rateLevel(data?.Rating);
+        rating.cache.set(targetId, level);
+        return level;
+    }
+
+    async function getRatingStats(targetId, fresh) {
+        if (!fresh && rating.stats.has(targetId)) return rating.stats.get(targetId);
+        const s = await getJson(`Nocturne/Ratings/${targetId}`).catch(() => null);
+        if (s) rating.stats.set(targetId, s);
+        return s;
+    }
+
+    async function setRating(targetId, level) {
+        const uid = userId();
+        if (level) {
+            await api().ajax({
+                type: 'POST', url: api().getUrl(`UserItems/${targetId}/UserData`, { userId: uid }),
+                data: JSON.stringify({ Rating: RATE_VALUES[level] }), contentType: 'application/json', dataType: 'json'
+            });
+        } else {
+            await api().ajax({ type: 'DELETE', url: api().getUrl(`UserItems/${targetId}/Rating`, { userId: uid }), dataType: 'json' });
+        }
+        rating.cache.set(targetId, level);
+        rating.stats.delete(targetId);
+        document.querySelectorAll(`.nt-rate[data-target="${targetId}"]`).forEach(paintRate);
+        document.dispatchEvent(new CustomEvent('nocturne-rated', { detail: { targetId, level } }));
+        return level;
+    }
+
+    function rateButtonHtml(level) {
+        const icon = { down: 'thumb_down', up: 'thumb_up', love: 'thumbs_love' }[level];
+        const label = t({ down: 'rateDown', up: 'rateUp', love: 'rateLove' }[level]);
+        return `<button type="button" class="nt-rate-btn" data-level="${level}" aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="false">`
+            + `<span class="nt-i nt-i-off" style="--nt-i: var(--nti-${icon.replace(/_/g, '-')})" aria-hidden="true"></span>`
+            + `<span class="nt-i nt-i-on" style="--nt-i: var(--nti-${icon.replace(/_/g, '-')}-filled)" aria-hidden="true"></span></button>`;
+    }
+
+    function paintRate(el) {
+        const level = rating.cache.get(el.dataset.target) ?? null;
+        el.querySelectorAll('.nt-rate-btn').forEach(b => {
+            const on = b.dataset.level === level;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        el.classList.toggle('is-rated', !!level);
+    }
+
+    /** A row of the three rating buttons for an item (series for episodes). Fills itself in. */
+    function makeRateGroup(item, extraClass) {
+        const target = rateTarget(item);
+        const el = document.createElement('div');
+        el.className = `nt-rate ${extraClass || ''}`.trim();
+        el.dataset.target = target;
+        el.setAttribute('role', 'group');
+        el.innerHTML = ['down', 'up', 'love'].map(rateButtonHtml).join('');
+        el.addEventListener('click', async e => {
+            const b = e.target.closest('.nt-rate-btn');
+            if (!b) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const level = b.dataset.level === rating.cache.get(target) ? null : b.dataset.level;
+            b.classList.remove('is-pop');
+            void b.offsetWidth;
+            if (level) b.classList.add('is-pop');
+            try { await setRating(target, level); } catch (err) { console.warn('[Nocturne] rating failed', err); }
+        });
+        getRating(target).then(() => paintRate(el));
+        return el;
+    }
+
+    function statText(s) {
+        if (!s?.Total) return '';
+        const pct = Math.round(((s.Up + s.Love) / s.Total) * 100);
+        const count = t(s.Total === 1 ? 'rateStatOne' : 'rateStatMany').replace('{n}', s.Total);
+        return `${t('rateStat').replace('{p}', pct)} · ${count}`;
+    }
+
+    async function updateDetailRating(page, item) {
+        const buttons = page.querySelector('.mainDetailButtons');
+        if (!config.ratingsEnabled || !buttons) { page.querySelector('.nt-rate-detail')?.remove(); return; }
+        const target = rateTarget(item);
+        let group = page.querySelector('.nt-rate-detail');
+        if (group && group.dataset.target !== target) { group.remove(); group = null; }
+        if (!group) {
+            group = makeRateGroup(item, 'nt-rate-detail');
+            buttons.appendChild(group);
+            const stat = document.createElement('div');
+            stat.className = 'nt-rate-stat';
+            group.appendChild(stat);
+            const fill = fresh => getRatingStats(target, fresh).then(s => { stat.textContent = statText(s); });
+            fill(false);
+            document.addEventListener('nocturne-rated', e => { if (e.detail.targetId === target && document.contains(group)) fill(true); });
+        }
     }
 
     /* ------------------------------------------------------------------ */
@@ -1580,7 +1710,12 @@
         await loadConfig();
         bridge.api = api;
         bridge.config = () => config;
+        Object.assign(bridge, {
+            t, esc, ic, getJson, imageUrl, logoFor, seLabel, episodeRowHtml, playingItemId, osdInfoHtml, userId,
+            makeRateGroup, rateTarget, schedule: () => schedule()
+        });
         if (config.backgroundAudio) loadModule('nocturne-bgaudio.js');
+        if (config.playerCinema) loadModule('nocturne-player.js');
         window.addEventListener('hashchange', schedule);
         document.addEventListener('visibilitychange', () => { if (document.hidden) stopTrailer(); else if (hero.el && document.contains(hero.el)) scheduleTrailer(); });
         window.addEventListener('resize', () => { schedule(); bleedHero(); });

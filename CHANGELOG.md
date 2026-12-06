@@ -3,6 +3,17 @@
 Neue Version: Abschnitt oben ergänzen, Nummer in `VERSION` erhöhen, nach `main` pushen.
 Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `manifest.json` ein.
 
+## 1.4.0.0
+
+- Neuer Player im Kino-Layout: Titel oben links, Zurück/Play/Vorspulen gross in der Mitte (mit Sekunden im Symbol), Fortschrittsbalken über die ganze Breite mit Restzeit, unten beschriftete Knöpfe für Tempo, Folgen, Audio & Untertitel, Nächste Folge und Sleep-Timer.
+- Folgen-Panel im Player: Staffeln als Tabs, Folgen mit Bild und Fortschritt, die aktuelle ist markiert. Antippen startet die Folge.
+- Audio & Untertitel in einem gemeinsamen Panel mit zwei Spalten.
+- Tempo-Wahl von 0,5× bis 2× direkt im Player.
+- Bildschirmsperre: sperrt alle Berührungen, z. B. beim Halten des Handys. Antippen zeigt den Knopf zum Entsperren.
+- Doppeltippen links oder rechts spult zurück oder vor, jeder weitere Tipp nochmal (mit Animation).
+- Bewertungen: „Nicht mein Ding“, „Gefällt mir“ und „Lieben“ im Player und auf der Detailseite, dort mit „x % gefällt das“ über alle Benutzer. Gespeichert in Jellyfins eigener Bewertung pro Benutzer, bei Serien für die ganze Serie.
+- Am Computer lässt sich das Layout im Player umschalten (Kino oder klassisch), die Wahl gilt für den Browser. Den Standard legst du in den Einstellungen fest.
+
 ## 1.3.1.0
 
 - Sleep-Timer jetzt auch für Musik und Hörbücher: Mond-Knopf im Mini-Player und in der Warteschlange, mit „Ende des Titels“.

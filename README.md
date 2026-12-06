@@ -7,6 +7,8 @@ Nocturne macht aus der Jellyfin-Weboberfläche einen dunklen, filmischen Streami
 - **Weiterschauen im Querformat** mit Fortschrittsbalken, Folgentitel und Restzeit – inklusive der nächsten Folgen deiner Serien.
 - **Top-10-Zeile** mit großen Ziffern (neu hinzugefügt, nach Bewertung oder am meisten geschaut).
 - **Neue Detailseite** im Stil des Heros: Hintergrundbild über den ganzen Bildschirm mit Logo, Infos, Inhaltsangabe, großen Knöpfen „Abspielen“ / „Fortsetzen · S1 F2“ und „Trailer“. Darunter Karten mit Details und Ton/Untertitel, runde Besetzungsbilder, bei Serien Staffel-Tabs mit Folgenliste samt Vorschaubildern.
+- **Kino-Player**: Titel oben, grosse Steuerung in der Mitte, beschriftete Knöpfe (Tempo, Folgen, Audio & Untertitel, Nächste Folge), Folgen-Panel, Bildschirmsperre und Doppeltippen zum Spulen. Am Computer umschaltbar auf das klassische Layout.
+- **Bewertungen** mit Daumen („Nicht mein Ding“, „Gefällt mir“, „Lieben“) im Player und auf der Detailseite, gespeichert in Jellyfins eigener Bewertung pro Benutzer.
 - **Sleep-Timer** im Player, im Mini-Player und in der Warteschlange: 15–90 Minuten, „Ende der Folge“ oder „Ende des Titels“, mit sanftem Ausblenden – auch für Musik und Hörbücher und bei gesperrtem Bildschirm. Jellysleep wird nicht mehr gebraucht.
 - **Intro & Abspann überspringen** mit Zeitmarken aus der Community-Datenbank TheIntroDB – ohne weiteres Plugin.
 - **Anmeldeseite** mit wechselnden Hintergrundbildern aus deiner Bibliothek und Glas-Karte.
@@ -63,6 +65,7 @@ Dashboard → Plugins → Nocturne Theme:
 - „Weiterschauen“ im Querformat an/aus (ersetzt Jellyfins Zeilen „Weiterschauen“ und „Als Nächstes“)
 - Top 10: an/aus, sortiert nach neu hinzugefügt, Bewertung oder „am meisten geschaut“ (zählt die Wiedergaben **aller** Benutzer zusammen; jeder sieht trotzdem nur, worauf er Zugriff hat), Filme und/oder Serien
 - Neue Detailseite an/aus
+- Player: Kino-Layout an/aus, Standard-Layout am Computer (Kino oder klassisch), Doppeltippen zum Spulen, Bewertungen (Daumen)
 - Sleep-Timer an/aus
 - Ton im Hintergrund (experimentell, siehe unten)
 - TheIntroDB an/aus, welche Marken (Intro, Rückblick, Abspann, Vorschau), optionaler API-Schlüssel

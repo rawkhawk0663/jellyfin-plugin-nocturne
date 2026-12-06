@@ -79,6 +79,10 @@ public class NocturneController : ControllerBase
             c.HeroTrailersMobile,
             c.SleepTimerEnabled,
             c.BackgroundAudio,
+            c.PlayerCinema,
+            c.PlayerLayoutDesktop,
+            c.DoubleTapSeek,
+            c.RatingsEnabled,
             c.NavEnabled,
             c.HideMyMedia,
             c.AccentColor
@@ -191,6 +195,50 @@ public class NocturneController : ControllerBase
         }
 
         return Ok(ids);
+    }
+
+    /// <summary>
+    /// Gets how all users rated an item with Jellyfin's own per-user rating (0–10):
+    /// below 6.5 counts as "not for me", up to 9.5 as "like", above as "love".
+    /// Only the counts leave the server, never who rated what.
+    /// </summary>
+    /// <param name="itemId">The item id.</param>
+    [HttpGet("Ratings/{itemId}")]
+    [Authorize]
+    [Produces("application/json")]
+    public ActionResult<object> GetRatings([FromRoute] Guid itemId)
+    {
+        var item = _libraryManager.GetItemById(itemId);
+        if (item is null)
+        {
+            return NotFound();
+        }
+
+        int down = 0, up = 0, love = 0;
+        foreach (var user in _userManager.GetUsers())
+        {
+            var rating = _userDataManager.GetUserData(user, item)?.Rating;
+            if (rating is null)
+            {
+                continue;
+            }
+
+            if (rating < 6.5)
+            {
+                down++;
+            }
+            else if (rating < 9.5)
+            {
+                up++;
+            }
+            else
+            {
+                love++;
+            }
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        return Ok(new { Down = down, Up = up, Love = love, Total = down + up + love });
     }
 
     /// <summary>Gets an embedded asset (css, js, fonts).</summary>

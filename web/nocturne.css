@@ -3026,3 +3026,874 @@ html.nocturne .upNextDialog-button.btnStartNow {
     background: #fff;
     color: #0b0c12;
 }
+
+/* ======================================================================
+   Ratings: not for me / like / love (player and details page)
+   ====================================================================== */
+
+.nt-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nt-rate-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.15s var(--nt-ease), color 0.15s, border-color 0.15s;
+}
+
+.nt-rate-btn > .nt-i {
+    grid-area: 1 / 1;
+}
+
+.nt-rate-btn:hover,
+.nt-rate-btn:focus-visible {
+    background: rgba(255, 255, 255, 0.2);
+    outline: none;
+}
+
+.nt-rate-btn:active {
+    transform: scale(0.9);
+}
+
+.nt-rate-btn .nt-i-on,
+.nt-rate-btn.is-active .nt-i-off {
+    visibility: hidden;
+}
+
+.nt-rate-btn.is-active .nt-i-on {
+    visibility: visible;
+}
+
+.nt-rate-btn.is-active {
+    background: #fff;
+    border-color: #fff;
+    color: #0a0b10;
+}
+
+.nt-rate-btn.is-active[data-level="love"] {
+    background: var(--nt-accent);
+    border-color: var(--nt-accent);
+    color: #fff;
+}
+
+.nt-rate-btn.is-pop {
+    animation: nt-rate-pop 0.42s var(--nt-ease);
+}
+
+@keyframes nt-rate-pop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.22) rotate(-8deg); }
+    70% { transform: scale(0.94); }
+    100% { transform: scale(1); }
+}
+
+.nt-rate-detail {
+    flex-wrap: wrap;
+    margin-left: 6px;
+}
+
+.nt-rate-stat {
+    flex-basis: 100%;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--nt-text-dim);
+}
+
+.nt-rate-stat:empty {
+    display: none;
+}
+
+@media (min-width: 700px) {
+    .nt-rate-stat {
+        flex-basis: auto;
+        margin-left: 4px;
+    }
+}
+
+/* ======================================================================
+   Cinema player layout (html.nt-cine, see nocturne-player.js)
+   Jellyfin's own controls are re-arranged; new ones carry .nt-cine-*
+   ====================================================================== */
+
+html:not(.nt-cine) .nt-cine-only,
+html.nt-touch .btnNtLayout {
+    display: none !important;
+}
+
+.nt-cine-btn[hidden] {
+    display: none !important;
+}
+
+/* Top bar of Jellyfin is replaced by our own top row */
+html.nt-cine body:has(#videoOsdPage:not(.hide)) .skinHeader.osdHeader,
+html.nt-cine body:has(#videoOsdPage:not(.hide)) .videoOsd-appBar {
+    display: none !important;
+}
+
+/* The control layer covers the whole picture; only the controls themselves catch taps */
+html.nt-cine #videoOsdPage .videoOsdBottom {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 0 max(16px, env(safe-area-inset-bottom));
+    background:
+        linear-gradient(180deg, rgba(4, 5, 9, 0.78) 0%, rgba(4, 5, 9, 0) 24%, rgba(4, 5, 9, 0) 58%, rgba(4, 5, 9, 0.9) 100%),
+        rgba(4, 5, 9, 0.28);
+    pointer-events: none;
+}
+
+html.nt-cine #videoOsdPage .videoOsdBottom :is(button, input, a, .sliderContainer, .nt-rate) {
+    pointer-events: auto;
+}
+
+html.nt-cine #videoOsdPage .osdControls,
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons {
+    position: static;
+}
+
+html.nt-cine #videoOsdPage .osdControls {
+    flex: none;
+    padding: 0 var(--nt-gutter);
+}
+
+html.nocturne #videoOsdPage .btnNtLayout {
+    font-size: 24px;
+}
+
+/* --- top row: title left, rating centre, tools right --- */
+
+html.nt-cine #videoOsdPage .osdMainTextContainer {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    left: max(var(--nt-gutter), env(safe-area-inset-left));
+    height: 56px;
+    max-width: calc(50% - var(--nt-gutter) - 110px);
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+html.nt-cine .nt-osd-info {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    min-width: 0;
+}
+
+html.nt-cine .nt-osd-logo {
+    max-width: min(16vw, 190px);
+    max-height: 42px;
+    object-position: left center;
+}
+
+html.nt-cine .nt-osd-name {
+    font-size: 1.35rem;
+    white-space: nowrap;
+}
+
+html.nt-cine .nt-osd-sub {
+    flex-wrap: nowrap;
+    min-width: 0;
+    font-size: 1.05rem;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.nt-cine .nt-osd-sub > * {
+    flex: none;
+}
+
+.nt-cine-top {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    height: 56px;
+    padding: 0 max(var(--nt-gutter), env(safe-area-inset-right)) 0 var(--nt-gutter);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    pointer-events: none;
+}
+
+.nt-cine-rate-slot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.nt-rate-osd .nt-rate-btn {
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.nt-cine-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nt-cine-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s, transform 0.15s var(--nt-ease), opacity 0.15s;
+}
+
+.nt-cine-tools .nt-cine-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 26px;
+}
+
+.nt-cine-btn:hover,
+.nt-cine-btn:focus-visible,
+.nt-cine-btn.is-open {
+    background: rgba(255, 255, 255, 0.14);
+    outline: none;
+}
+
+.nt-cine-btn:active {
+    transform: scale(0.94);
+}
+
+/* --- centre: rewind / play / forward --- */
+
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > div[dir="ltr"] {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: clamp(36px, 9vw, 150px);
+}
+
+html.nt-cine #videoOsdPage :is(.btnPreviousTrack, .btnNextTrack, .btnPreviousChapter, .btnNextChapter, .btnRecord,
+    .osdTimeText, .btnUserRating, .btnSubtitles, .btnAudio, .osdPositionText) {
+    display: none !important;
+}
+
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons :is(.btnRewind, .btnFastForward):not(.hide) {
+    display: inline-flex !important;
+}
+
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons :is(.btnRewind, .btnFastForward) {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    background: transparent;
+}
+
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons :is(.btnRewind, .btnFastForward) .material-icons {
+    font-size: 54px;
+}
+
+html.nt-cine #videoOsdPage .btnRewind .material-icons::before { --nt-i: var(--nti-seek-back); }
+html.nt-cine #videoOsdPage .btnFastForward .material-icons::before { --nt-i: var(--nti-seek-fwd); }
+
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons :is(.btnRewind, .btnFastForward)::after {
+    content: attr(data-nt-sec);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-top: 3px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    pointer-events: none;
+}
+
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnPause {
+    width: 88px;
+    height: 88px;
+    margin: 0;
+}
+
+html.nt-cine #videoOsdPage .videoOsdBottom .btnPause .xlargePaperIconButton {
+    font-size: 40px;
+}
+
+/* --- bottom: full-width timeline, remaining time, labelled buttons --- */
+
+html.nt-cine #videoOsdPage .osdDurationText {
+    min-width: 0;
+    padding-left: 14px;
+    font-size: 1rem;
+    color: #fff;
+}
+
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 12px;
+}
+
+.nt-cine-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    order: 1;
+}
+
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnNtSleep { order: 2; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons .volumeButtons { order: 3; margin-left: auto; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnNtLayout { order: 4; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnVideoOsdSettings { order: 5; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnAirPlay { order: 6; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnPip { order: 7; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnFullscreen { order: 8; }
+
+html.nt-touch.nt-cine #videoOsdPage .videoOsdBottom .buttons .volumeButtons {
+    display: none;
+}
+
+html.nt-touch.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnVideoOsdSettings {
+    margin-left: auto;
+}
+
+.nt-cine-actions .nt-cine-btn,
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnNtSleep {
+    width: auto;
+    height: 46px;
+    padding: 0 16px 0 12px;
+    border-radius: 999px;
+    gap: 10px;
+    font-size: 24px;
+}
+
+.nt-cine-label {
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+}
+
+html.nt-cine #videoOsdPage .btnNtSleep .xlargePaperIconButton {
+    font-size: 24px;
+}
+
+/* --- panels: speed, episodes, audio & subtitles --- */
+
+.nt-cine-panel {
+    position: fixed;
+    z-index: 1100;
+    color: #fff;
+    background: rgba(16, 17, 26, 0.86);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    animation: nt-panel-in 0.22s var(--nt-ease);
+}
+
+@keyframes nt-panel-in {
+    from { opacity: 0; transform: translateY(10px); }
+}
+
+.nt-cine-panel-episodes,
+.nt-cine-panel-tracks {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(580px, calc(100vw - 24px));
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 12px;
+    overflow: hidden;
+}
+
+.nt-cine-panel-tracks {
+    width: min(680px, calc(100vw - 24px));
+    bottom: auto;
+    max-height: calc(100vh - 24px);
+}
+
+.nt-cine-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.nt-cine-panel-head h3 {
+    margin: 0;
+    font-family: var(--nt-font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+.nt-cine-panel-close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.nt-cine-panel-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.nt-cine-seasons {
+    flex: none;
+    margin: 0 0 10px;
+}
+
+.nt-cine-eps.nt-ep-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0 -8px;
+    padding: 0 8px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nt-cine-eps .nt-ep {
+    gap: 14px;
+    padding: 8px;
+    margin: 0;
+    border-radius: 14px;
+}
+
+.nt-cine-eps .nt-ep-thumb {
+    flex-basis: 176px;
+}
+
+.nt-cine-eps .nt-ep-title {
+    font-size: 0.98rem;
+}
+
+.nt-cine-eps .nt-ep.is-current {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 3px 0 0 var(--nt-accent);
+}
+
+.nt-cine-eps .nt-ep-overview {
+    -webkit-line-clamp: 2;
+    font-size: 0.85rem;
+}
+
+.nt-cine-tracks-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.nt-cine-tracks-col h4 {
+    margin: 0 0 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--nt-text-dim);
+}
+
+.nt-cine-track {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.78);
+    font: inherit;
+    font-size: 0.98rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nt-cine-track:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.nt-cine-track-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.nt-cine-track-text small {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--nt-text-dim);
+}
+
+.nt-cine-track-check {
+    font-size: 20px;
+    visibility: hidden;
+    color: var(--nt-accent);
+}
+
+.nt-cine-track.is-active {
+    color: #fff;
+    font-weight: 600;
+}
+
+.nt-cine-track.is-active .nt-cine-track-check {
+    visibility: visible;
+}
+
+.nt-cine-pop {
+    border-radius: 18px;
+    padding: 10px;
+}
+
+.nt-cine-speed-row {
+    display: flex;
+    gap: 4px;
+}
+
+.nt-cine-speed-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: 72px;
+    padding: 12px 10px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.75);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nt-cine-speed-opt:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.nt-cine-speed-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+}
+
+.nt-cine-speed-opt.is-active {
+    color: #fff;
+}
+
+.nt-cine-speed-opt.is-active .nt-cine-speed-dot {
+    border-color: var(--nt-accent);
+    background: var(--nt-accent);
+    box-shadow: 0 0 0 4px rgb(var(--nt-accent-ch, 141 125 255) / 0.3);
+}
+
+/* Jellyfin's own track menu, opened invisibly when a track is picked in our panel */
+html.nt-sheet-silent .dialogContainer,
+html.nt-sheet-silent .dialogBackdrop {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* --- screen lock --- */
+
+html.nt-locked #videoOsdPage .videoOsdBottom,
+html.nt-locked .skinHeader,
+html.nt-locked #videoOsdPage .upNextContainer,
+html.nt-locked .skip-button-container {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+html.nt-locked body {
+    cursor: none;
+}
+
+.nt-lock-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: max(28px, env(safe-area-inset-top));
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.nt-lock-hint {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 22px 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(16, 17, 26, 0.78);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.25s, transform 0.25s var(--nt-ease);
+    pointer-events: none;
+}
+
+.nt-lock-hint > .nt-i {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    color: #0a0b10;
+    font-size: 22px;
+}
+
+.nt-lock-hint > .nt-i::before {
+    width: 22px;
+    height: 22px;
+}
+
+.nt-lock-hint span {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    color: var(--nt-text-dim);
+}
+
+.nt-lock-hint b {
+    font-size: 1rem;
+    color: #fff;
+}
+
+.nt-lock-layer.show-hint .nt-lock-hint {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+/* --- double-tap seek feedback --- */
+
+.nt-seek-fx {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 38%;
+    z-index: 900;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.nt-seek-fx[data-zone="back"] {
+    left: 0;
+    border-radius: 0 50% 50% 0 / 0 50% 50% 0;
+}
+
+.nt-seek-fx[data-zone="fwd"] {
+    right: 0;
+    border-radius: 50% 0 0 50% / 50% 0 0 50%;
+}
+
+.nt-seek-fx.is-on {
+    opacity: 1;
+}
+
+.nt-seek-fx-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-size: 44px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.nt-seek-fx.is-pulse .nt-seek-fx-inner > .nt-i {
+    animation: nt-seek-pulse 0.4s var(--nt-ease);
+}
+
+.nt-seek-fx[data-zone="back"].is-pulse .nt-seek-fx-inner > .nt-i {
+    animation-name: nt-seek-pulse-back;
+}
+
+@keyframes nt-seek-pulse {
+    0% { transform: rotate(0) scale(1); }
+    50% { transform: rotate(40deg) scale(1.12); }
+    100% { transform: rotate(0) scale(1); }
+}
+
+@keyframes nt-seek-pulse-back {
+    0% { transform: rotate(0) scale(1); }
+    50% { transform: rotate(-40deg) scale(1.12); }
+    100% { transform: rotate(0) scale(1); }
+}
+
+.nt-seek-fx-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+/* --- phones and small windows --- */
+
+@media (max-height: 520px), (max-width: 900px) {
+    html.nt-cine #videoOsdPage .osdMainTextContainer,
+    .nt-cine-top {
+        top: max(8px, env(safe-area-inset-top));
+        height: 48px;
+    }
+
+    html.nt-cine .nt-osd-logo {
+        max-height: 32px;
+        max-width: 120px;
+    }
+
+    html.nt-cine .nt-osd-sub {
+        font-size: 0.92rem;
+    }
+
+    .nt-rate-osd {
+        gap: 8px;
+    }
+
+    .nt-rate-osd .nt-rate-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 21px;
+    }
+
+    .nt-cine-tools .nt-cine-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 23px;
+    }
+
+    html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnPause {
+        width: 70px;
+        height: 70px;
+    }
+
+    html.nt-cine #videoOsdPage .videoOsdBottom .btnPause .xlargePaperIconButton {
+        font-size: 32px;
+    }
+
+    html.nt-cine #videoOsdPage .videoOsdBottom .buttons :is(.btnRewind, .btnFastForward) {
+        width: 62px;
+        height: 62px;
+    }
+
+    html.nt-cine #videoOsdPage .videoOsdBottom .buttons :is(.btnRewind, .btnFastForward) .material-icons {
+        font-size: 46px;
+    }
+
+    html.nt-cine #videoOsdPage .videoOsdBottom .buttons {
+        padding-top: 4px;
+        gap: 2px;
+    }
+
+    .nt-cine-actions {
+        gap: 2px;
+    }
+
+    .nt-cine-actions .nt-cine-btn,
+    html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnNtSleep {
+        height: 42px;
+        padding: 0 12px 0 10px;
+        gap: 8px;
+        font-size: 21px;
+    }
+
+    .nt-cine-label {
+        font-size: 0.86rem;
+    }
+
+    .nt-cine-eps .nt-ep-thumb {
+        flex-basis: 136px;
+    }
+}
+
+/* Very narrow (phone upright): icons only, title without the logo */
+@media (max-width: 600px) {
+    .nt-cine-actions .nt-cine-label,
+    html.nt-cine #videoOsdPage .btnNtSleep .nt-cine-label {
+        display: none;
+    }
+
+    .nt-cine-actions .nt-cine-btn,
+    html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnNtSleep {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    html.nt-cine #videoOsdPage .osdMainTextContainer {
+        max-width: calc(100% - 2 * var(--nt-gutter) - 150px);
+    }
+
+    html.nt-cine .nt-osd-logo {
+        display: none;
+    }
+
+    .nt-cine-rate-slot {
+        top: calc(100% + 36px);
+    }
+
+    .nt-cine-tracks-cols {
+        grid-template-columns: 1fr;
+    }
+}

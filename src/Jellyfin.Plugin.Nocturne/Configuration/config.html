@@ -179,6 +179,39 @@
 
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="PlayerCinema" />
+                        <span>Kino-Layout</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Titel oben, Zurück/Play/Vorspulen gross in der Mitte, Fortschrittsbalken über die ganze Breite und beschriftete Knöpfe unten: Geschwindigkeit, Folgen, Audio &amp; Untertitel, Nächste Folge, Sleep-Timer. Mit Bildschirmsperre. Ausgeschaltet bleibt der bisherige Nocturne-Player.</div>
+                </div>
+
+                <div class="selectContainer">
+                    <label class="selectLabel" for="PlayerLayoutDesktop">Layout am Computer (Standard)</label>
+                    <select is="emby-select" id="PlayerLayoutDesktop">
+                        <option value="cinema">Kino-Layout</option>
+                        <option value="classic">Klassisch</option>
+                    </select>
+                    <div class="fieldDescription">Handys und Tablets nutzen immer das Kino-Layout. Am Computer kann jeder im Player mit dem Layout-Knopf selbst wechseln; die Wahl gilt dann für diesen Browser.</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="DoubleTapSeek" />
+                        <span>Doppeltippen zum Spulen</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Auf Touchscreens: zweimal links tippen springt zurück, zweimal rechts tippen springt vor. Jeder weitere Tipp springt nochmal. Die Sprungweite kommt aus den Wiedergabe-Einstellungen des Benutzers.</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="RatingsEnabled" />
+                        <span>Bewertungen (Daumen)</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">„Nicht mein Ding“, „Gefällt mir“ und „Lieben“ im Player und auf der Detailseite. Gespeichert in Jellyfins eigener Bewertung pro Benutzer (1, 8 oder 10 von 10), bei Serien für die ganze Serie. Die Detailseite zeigt, wie vielen Benutzern ein Titel gefällt.</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
                         <input is="emby-checkbox" type="checkbox" id="SleepTimerEnabled" />
                         <span>Sleep-Timer</span>
                     </label>
@@ -234,9 +267,9 @@
             const pluginId = '09a337a9-3962-401b-af8f-0d485b1146e7';
             const page = document.querySelector('#nocturneConfigPage');
             const checks = ['Enabled', 'NavEnabled', 'HideMyMedia', 'HeroEnabled', 'HeroHideWatched', 'HeroTrailers', 'HeroYouTubeTrailers',
-                'ContinueEnabled', 'Top10Enabled', 'DetailsEnabled', 'LoginBackdrops', 'HeroTrailersMobile', 'SleepTimerEnabled', 'BackgroundAudio',
+                'ContinueEnabled', 'Top10Enabled', 'DetailsEnabled', 'LoginBackdrops', 'HeroTrailersMobile', 'SleepTimerEnabled', 'BackgroundAudio', 'PlayerCinema', 'DoubleTapSeek', 'RatingsEnabled',
                 'IntroDbEnabled', 'IntroDbIntro', 'IntroDbRecap', 'IntroDbCredits', 'IntroDbPreview'];
-            const values = ['AccentColor', 'HeroSource', 'HeroCollectionName', 'HeroItemTypes', 'HeroMaxItems', 'HeroInterval', 'Top10Source', 'Top10ItemTypes', 'IntroDbApiKey'];
+            const values = ['AccentColor', 'HeroSource', 'HeroCollectionName', 'HeroItemTypes', 'HeroMaxItems', 'HeroInterval', 'Top10Source', 'Top10ItemTypes', 'PlayerLayoutDesktop', 'IntroDbApiKey'];
 
             function toggleCollection() {
                 page.querySelector('#collectionContainer').style.display =

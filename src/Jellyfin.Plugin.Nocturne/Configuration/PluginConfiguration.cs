@@ -67,6 +67,18 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether videos continue as sound only when a phone's screen is locked (experimental).</summary>
     public bool BackgroundAudio { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the cinema player layout (title on top, big controls in the middle, labelled buttons) is used.</summary>
+    public bool PlayerCinema { get; set; } = true;
+
+    /// <summary>Gets or sets the default player layout on computers: cinema or classic. Phones and tablets always use the cinema layout.</summary>
+    public string PlayerLayoutDesktop { get; set; } = "cinema";
+
+    /// <summary>Gets or sets a value indicating whether double-tapping the left/right side of the video skips back/forward on touch screens.</summary>
+    public bool DoubleTapSeek { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether the thumbs rating (not for me / like / love) is shown in the player and on details pages.</summary>
+    public bool RatingsEnabled { get; set; } = true;
+
     /// <summary>Gets or sets a value indicating whether intro/credits markers are fetched from theintrodb.org.</summary>
     public bool IntroDbEnabled { get; set; } = true;
 
