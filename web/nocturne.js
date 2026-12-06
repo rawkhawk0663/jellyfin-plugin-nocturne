@@ -34,13 +34,13 @@
             search: 'Suche', home: 'Startseite', favorites: 'Favoriten', more: 'Mehr',
             play: 'Abspielen', resume: 'Fortsetzen', info: 'Mehr Infos',
             season: 'Staffel', seasons: 'Staffeln', min: 'Min.', h: 'Std.',
-            slide: 'Titel'
+            slide: 'Titel', episode: 'Folge'
         },
         en: {
             search: 'Search', home: 'Home', favorites: 'Favorites', more: 'More',
             play: 'Play', resume: 'Resume', info: 'More info',
             season: 'Season', seasons: 'Seasons', min: 'min', h: 'h',
-            slide: 'Title'
+            slide: 'Title', episode: 'Episode'
         }
     };
 
@@ -132,19 +132,15 @@
         return m ? `${h} ${t('h')} ${m} ${t('min')}` : `${h} ${t('h')}`;
     }
 
-    // Own outline icons per library type (Jellyfin's icon font does not have all of them).
+    // Icons come from the Nocturne icon set (nocturne-icons.css).
+    const ic = name => `<span class="nt-i" style="--nt-i: var(--nti-${name.replace(/_/g, '-')})" aria-hidden="true"></span>`;
+    const icDuo = (name, active) => `<span class="nt-i nt-i-off" style="--nt-i: var(--nti-${name})" aria-hidden="true"></span>`
+        + `<span class="nt-i nt-i-on" style="--nt-i: var(--nti-${active})" aria-hidden="true"></span>`;
+
     const LIB_ICONS = {
-        movies: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="m3.6 8.6 15.6-4 .9 3.3-15.6 4z"/><path d="m8.2 7.4 2.6 3.1M12.9 6.2l2.6 3.1"/></svg>',
-        tvshows: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12.5" rx="1.8"/><path d="M8.5 20.5h7"/></svg>',
-        music: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 17.5V5.5l10-2v12"/><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg>',
-        musicvideos: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.8"/><path d="M11 15.5V9l4.5-1v6"/><circle cx="9.6" cy="15.5" r="1.4"/><circle cx="14.1" cy="14" r="1.4"/></svg>',
-        books: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>',
-        homevideos: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="13" height="11" rx="1.8"/><path d="m16 10.5 5-3v9l-5-3"/></svg>',
-        photos: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="1.8"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m3.5 17 5-5 4 4 2.5-2.5 5.5 5"/></svg>',
-        livetv: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="1.8"/><path d="m8 3.5 4 4.5 4-4.5"/></svg>',
-        playlists: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h7"/><path d="M15 14v6l5-3z"/></svg>',
-        boxsets: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="13" height="12" rx="1.5"/><path d="M6.5 5h11A1.5 1.5 0 0 1 19 6.5V17M10 2.5h9.5A1.5 1.5 0 0 1 21 4v10"/></svg>',
-        folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.2l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v9.3A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"/></svg>'
+        movies: ic('clapper'), tvshows: ic('tv'), music: ic('music_note'), musicvideos: ic('music_video'),
+        books: ic('book'), homevideos: ic('videocam'), photos: ic('photo'), livetv: ic('live_tv'),
+        playlists: ic('playlist_play'), boxsets: ic('collections'), folder: ic('folder')
     };
 
     function libraryIcon(view) {
@@ -168,14 +164,13 @@
     }
 
     const ICONS = {
-        // Simple outline icons (own artwork) so the rail does not depend on icon fonts.
-        search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>',
-        home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>',
-        favorites: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5s-7-4.3-7-9.4A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.5c0 5.1-7 9.4-7 9.4z"/></svg>',
-        more: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>',
-        play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
-        info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/></svg>',
-        star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></svg>'
+        search: ic('search'),
+        home: icDuo('home', 'home-filled'),
+        favorites: icDuo('favorite', 'favorite-filled'),
+        more: ic('apps'),
+        play: ic('play'),
+        info: ic('info'),
+        star: ic('star')
     };
 
     /* ------------------------------------------------------------------ */
@@ -592,6 +587,78 @@
     /* ------------------------------------------------------------------ */
 
     let scheduled = false;
+    /* ------------------------------------------------------------------ */
+    /* Details page: on desktop Jellyfin paints the backdrop into the      */
+    /* global background layer; we show it in the page's own banner.      */
+    /* ------------------------------------------------------------------ */
+
+    function syncDetailBackdrop() {
+        const banner = document.querySelector('.itemDetailPage:not(.hide) #itemBackdrop');
+        if (!banner || banner.classList.contains('lazy') || banner.dataset.ntOwn === undefined && banner.style.backgroundImage) return;
+        const src = document.querySelector('.backdropContainer .displayingBackdropImage');
+        const m = /url\(["']?(.*?)["']?\)/.exec(src?.style.backgroundImage || '');
+        if (!m) return;
+        const url = m[1].replace(/maxWidth=\d+/, 'maxWidth=1920');
+        if (banner.dataset.ntOwn === url) return;
+        banner.dataset.ntOwn = url;
+        banner.style.backgroundImage = `url("${url}")`;
+        banner.classList.add('nt-own-backdrop');
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Player: title / logo above the timeline                             */
+    /* ------------------------------------------------------------------ */
+
+    const osd = { id: null, loading: null };
+
+    function playingItemId() {
+        const v = document.querySelector('video.htmlvideoplayer') || document.querySelector('.videoPlayerContainer video');
+        const m = /\/videos\/([0-9a-f]{32})\//i.exec(v?.currentSrc || v?.src || '');
+        return m ? m[1].toLowerCase() : null;
+    }
+
+    function osdInfoHtml(item) {
+        const isEp = item.Type === 'Episode';
+        const logoId = item.ImageTags?.Logo ? item.Id : item.ParentLogoItemId;
+        const logoTag = item.ImageTags?.Logo || item.ParentLogoImageTag;
+        const name = isEp ? (item.SeriesName || item.Name) : item.Name;
+        const title = logoId && logoTag
+            ? `<img class="nt-osd-logo" src="${esc(imageUrl(logoId, 'Logo', { maxWidth: 520, quality: 90, tag: logoTag }))}" alt="${esc(name)}" draggable="false">`
+            : `<div class="nt-osd-name">${esc(name)}</div>`;
+        const parts = [];
+        if (isEp) {
+            const se = [item.ParentIndexNumber != null ? `S${item.ParentIndexNumber}` : '', item.IndexNumber != null ? `${t('episode').charAt(0)}${item.IndexNumber}` : '']
+                .filter(Boolean).join(' · ');
+            if (se) parts.push(`<span class="nt-osd-se">${esc(se)}</span>`);
+            parts.push(esc(item.Name));
+        } else {
+            if (item.ProductionYear) parts.push(esc(item.ProductionYear));
+            if (item.OfficialRating) parts.push(`<span class="nt-badge">${esc(item.OfficialRating)}</span>`);
+            if (item.Genres?.length) parts.push(esc(item.Genres.slice(0, 2).join(', ')));
+        }
+        return `<div class="nt-osd-info" data-id="${esc(item.Id)}">${title}<div class="nt-osd-sub">${parts.join('<span class="nt-dot" aria-hidden="true"></span>')}</div></div>`;
+    }
+
+    function updateOsd() {
+        const page = document.querySelector('#videoOsdPage:not(.hide)');
+        if (!page) { osd.id = null; return; }
+        const box = page.querySelector('.osdMainTextContainer');
+        const id = playingItemId();
+        if (!box || !id) return;
+        const current = box.querySelector('.nt-osd-info');
+        if (current && current.dataset.id === id) return;
+        if (osd.id === id && osd.loading) return;
+        osd.id = id;
+        osd.loading = api().getItem(userId(), id)
+            .then(item => {
+                if (osd.id !== id || !item) return;
+                box.querySelector('.nt-osd-info')?.remove();
+                box.insertAdjacentHTML('afterbegin', osdInfoHtml(item));
+            })
+            .catch(e => console.warn('[Nocturne] player info failed', e))
+            .finally(() => { osd.loading = null; });
+    }
+
     function schedule() {
         if (scheduled) return;
         scheduled = true;
@@ -599,6 +666,8 @@
             scheduled = false;
             updateNav();
             updateHero();
+            updateOsd();
+            syncDetailBackdrop();
         });
     }
 

@@ -329,26 +329,22 @@ html.nt-rail-on #nt-rail:focus-within {
     justify-content: center;
 }
 
-#nt-rail svg,
-#nt-bottomnav svg {
-    width: 24px;
-    height: 24px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+#nt-rail .nt-i,
+#nt-bottomnav .nt-i {
+    font-size: 24px;
+    vertical-align: 0;
 }
 
-#nt-rail .is-active svg,
-#nt-bottomnav .is-active svg {
-    stroke-width: 2.1;
+#nt-rail .nt-i-on,
+#nt-bottomnav .nt-i-on,
+#nt-rail .is-active .nt-i-off,
+#nt-bottomnav .is-active .nt-i-off {
+    display: none;
 }
 
-#nt-rail .nt-rail-item[data-key="home"].is-active svg,
-#nt-bottomnav .nt-bottom-item[data-key="home"].is-active svg,
-#nt-rail .nt-rail-item[data-key="favorites"].is-active svg {
-    fill: currentColor;
+#nt-rail .is-active .nt-i-on,
+#nt-bottomnav .is-active .nt-i-on {
+    display: inline-block;
 }
 
 #nt-rail .nt-nav-label {
@@ -632,10 +628,10 @@ html:not(.nt-rail-on) .nt-slide-content {
     gap: 4px;
 }
 
-.nt-rating svg {
-    width: 1em;
-    height: 1em;
-    fill: #f5c451;
+.nt-rating .nt-i {
+    color: #f5c451;
+    font-size: 0.95em;
+    vertical-align: 0;
 }
 
 .nt-hero-overview {
@@ -675,9 +671,9 @@ html:not(.nt-rail-on) .nt-slide-content {
     transition: transform 0.18s var(--nt-ease), background-color 0.18s, box-shadow 0.18s;
 }
 
-.nt-btn svg {
-    width: 22px;
-    height: 22px;
+.nt-btn .nt-i {
+    font-size: 22px;
+    vertical-align: 0;
 }
 
 .nt-btn:active {
@@ -687,10 +683,6 @@ html:not(.nt-rail-on) .nt-slide-content {
 .nt-btn-primary {
     background: #fff;
     color: #0a0b10;
-}
-
-.nt-btn-primary svg {
-    fill: currentColor;
 }
 
 .nt-btn-primary:hover,
@@ -705,13 +697,6 @@ html:not(.nt-rail-on) .nt-slide-content {
     color: #fff;
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-}
-
-.nt-btn-glass svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
 }
 
 .nt-btn-glass:hover,
@@ -1064,6 +1049,12 @@ html.nocturne .itemDetailPage .itemBackdrop {
     mask-image: linear-gradient(to bottom, #000 45%, rgba(0, 0, 0, 0.6) 72%, transparent 100%);
 }
 
+html.nocturne .itemDetailPage .itemBackdrop.nt-own-backdrop {
+    background-size: cover;
+    background-repeat: no-repeat;
+    animation: nt-fade-in 0.6s var(--nt-ease) both;
+}
+
 html.nt-rail-on .itemDetailPage .itemBackdrop {
     margin-left: calc(-1 * var(--nt-rail-w));
 }
@@ -1098,4 +1089,385 @@ html.nocturne .btnPlay.detailButton {
 
 html.nocturne .detailImageContainer .card .cardScalable {
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* ======================================================================
+   Player
+   ====================================================================== */
+
+/* Deeper, longer fade so controls sit on the picture without a visible band */
+html.nocturne .videoOsdBottom {
+    padding-top: 22vh;
+    background: linear-gradient(0deg, rgba(4, 5, 9, 0.92) 0%, rgba(4, 5, 9, 0.72) 26%, rgba(4, 5, 9, 0.32) 60%, rgba(4, 5, 9, 0) 100%);
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+html.nocturne .osdControls {
+    padding: 0 var(--nt-gutter);
+}
+
+html.nocturne .skinHeader.osdHeader {
+    background: linear-gradient(180deg, rgba(4, 5, 9, 0.75) 0%, rgba(4, 5, 9, 0) 100%);
+    height: 8.5em;
+}
+
+html.nocturne .videoOsd-appBar {
+    padding-left: calc(var(--nt-gutter) - 8px);
+    padding-right: calc(var(--nt-gutter) - 8px);
+    min-height: 64px;
+}
+
+html.nocturne .videoOsd-appBar .MuiIconButton-root {
+    width: 44px;
+    height: 44px;
+}
+
+html.nocturne .videoOsd-appBar .MuiIconButton-root:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+html.nocturne .videoOsd-appBar .MuiTypography-root {
+    font-family: var(--nt-font-text);
+    font-weight: 500;
+    color: var(--nt-text-dim);
+}
+
+/* Our title block replaces the small title in the top bar */
+body:has(#videoOsdPage:not(.hide) .nt-osd-info) .videoOsd-appBar .MuiTypography-root {
+    visibility: hidden;
+}
+
+.nt-osd-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 18px;
+}
+
+.nt-osd-logo {
+    display: block;
+    max-width: min(30vw, 420px);
+    max-height: min(11vh, 110px);
+    object-fit: contain;
+    object-position: left bottom;
+    filter: drop-shadow(0 2px 18px rgba(0, 0, 0, 0.55));
+}
+
+.nt-osd-name {
+    font-family: var(--nt-font-display);
+    font-size: clamp(1.7rem, 2.6vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+}
+
+.nt-osd-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.nt-osd-se {
+    color: #fff;
+    font-weight: 600;
+}
+
+html.nocturne .osdTitle:empty {
+    display: none;
+}
+
+html.nocturne .osdSecondaryMediaInfo {
+    color: var(--nt-text-dim);
+}
+
+/* Time codes */
+html.nocturne .osdPositionText,
+html.nocturne .osdDurationText,
+html.nocturne .osdTimeText {
+    font-size: 0.9rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+html.nocturne .osdPositionText {
+    min-width: 4.2em;
+}
+
+html.nocturne .osdDurationText {
+    min-width: 4.2em;
+    text-align: right;
+}
+
+/* Sliders everywhere: accent progress, thin track that grows on hover, white thumb */
+html.nocturne .mdl-slider {
+    color: var(--nt-accent);
+}
+
+html.nocturne .mdl-slider-background-flex {
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    transition: height 0.15s var(--nt-ease), margin 0.15s var(--nt-ease);
+}
+
+html.nocturne .mdl-slider-background-lower {
+    background-color: var(--nt-accent);
+    border-radius: 4px;
+}
+
+html.nocturne .mdl-slider-background-upper {
+    background: rgba(255, 255, 255, 0.32);
+    border-radius: 4px;
+}
+
+html.nocturne .mdl-slider-container:hover .mdl-slider-background-flex {
+    height: 7px;
+    margin-top: -3.5px;
+}
+
+html.nocturne .mdl-slider::-webkit-slider-thumb {
+    background: #fff;
+    box-shadow: 0 0 0 4px rgb(var(--nt-accent-ch) / 0.35), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+html.nocturne .mdl-slider::-moz-range-thumb {
+    background: #fff;
+    box-shadow: 0 0 0 4px rgb(var(--nt-accent-ch) / 0.35), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+html.nocturne .sliderMarker.watched {
+    background-color: var(--nt-accent);
+}
+
+html.nocturne .sliderBubble {
+    background: rgba(18, 20, 29, 0.92);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--nt-line);
+    border-radius: 10px;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+}
+
+html.nocturne .sliderBubbleText {
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0.45em 0.8em;
+    margin: 0;
+}
+
+html.nocturne .chapterThumbContainer {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Control buttons: round glass hover, big white play/pause */
+html.nocturne .videoOsdBottom .buttons {
+    gap: 4px;
+    padding-top: 10px;
+}
+
+html.nocturne .videoOsdBottom .buttons .paper-icon-button-light {
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.92);
+    transition: background-color 0.15s, transform 0.15s var(--nt-ease), color 0.15s;
+}
+
+html.nocturne .videoOsdBottom .buttons .paper-icon-button-light:hover,
+html.nocturne .videoOsdBottom .buttons .paper-icon-button-light:focus-visible {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    outline: none;
+}
+
+html.nocturne .videoOsdBottom .buttons .paper-icon-button-light:active {
+    transform: scale(0.92);
+}
+
+html.nocturne .videoOsdBottom .xlargePaperIconButton,
+html.nocturne .videoOsdBottom .largePaperIconButton {
+    font-size: 26px;
+}
+
+html.nocturne .videoOsdBottom .buttons .btnPause {
+    width: 58px;
+    height: 58px;
+    margin: 0 6px;
+    background: #fff;
+    color: #0a0b10;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+html.nocturne .videoOsdBottom .buttons .btnPause:hover,
+html.nocturne .videoOsdBottom .buttons .btnPause:focus-visible {
+    background: rgba(255, 255, 255, 0.88);
+    color: #0a0b10;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.22), 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+html.nocturne .videoOsdBottom .btnPause .xlargePaperIconButton {
+    font-size: 28px;
+}
+
+html.nocturne .videoOsdBottom .osdTimeText {
+    margin-left: 12px;
+    color: var(--nt-text-dim);
+}
+
+html.nocturne .videoOsdBottom .btnUserRating .ratingbutton-icon-withrating,
+html.nocturne .btnUserRating.ratingbutton-withrating .material-icons {
+    color: #ff5a7a;
+}
+
+html.nocturne .osdVolumeSliderContainer {
+    width: 7.5em;
+    flex-grow: 0;
+    margin-right: 6px;
+}
+
+/* Up next / skip segment buttons */
+html.nocturne .upNextDialog,
+html.nocturne .upNextContainer > * {
+    border-radius: var(--nt-radius-lg);
+}
+
+html.nocturne .upNextContainer {
+    background: rgba(18, 20, 29, 0.86);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    border: 1px solid var(--nt-line);
+    border-radius: var(--nt-radius-lg);
+}
+
+html.nocturne :is(.skip-button, .skipSegment, .btnSkipIntro, .skipIntro) {
+    background: rgba(255, 255, 255, 0.92) !important;
+    color: #0a0b10 !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    padding: 0.8em 1.6em !important;
+    font-family: var(--nt-font-text) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Settings / track menus over the player: glass popovers */
+html.nocturne .actionSheet {
+    background: rgba(18, 20, 29, 0.88);
+    -webkit-backdrop-filter: blur(26px) saturate(1.2);
+    backdrop-filter: blur(26px) saturate(1.2);
+    border: 1px solid var(--nt-line);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    padding: 6px;
+}
+
+html.nocturne .actionSheetContent {
+    padding: 0;
+}
+
+html.nocturne .actionSheetMenuItem {
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 0.35em 0.9em !important;
+}
+
+html.nocturne .actionSheetMenuItem:hover,
+html.nocturne .actionSheetMenuItem:focus {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+html.nocturne .actionSheetItemText {
+    font-size: 0.98rem;
+    font-weight: 500;
+}
+
+html.nocturne .actionSheetItemAsideText {
+    color: var(--nt-text-faint);
+    font-size: 0.9rem;
+}
+
+html.nocturne .actionSheet .actionsheetMenuItemIcon,
+html.nocturne .actionSheet .listItemIcon {
+    color: var(--nt-accent);
+}
+
+html.nocturne .actionSheetTitle {
+    font-family: var(--nt-font-display);
+    font-weight: 600;
+    padding: 0.6em 0.9em 0.3em;
+    margin: 0;
+}
+
+/* Mini player (music) */
+html.nocturne .nowPlayingBar {
+    background: rgba(14, 16, 24, 0.86);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    backdrop-filter: blur(24px) saturate(1.2);
+    border-top: 1px solid var(--nt-line);
+    color: var(--nt-text);
+}
+
+html.nocturne .nowPlayingBar .nowPlayingImage {
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+html.nocturne .nowPlayingBar .playPauseButton {
+    background: #fff;
+    color: #0a0b10;
+    border-radius: 50%;
+}
+
+html.nocturne .nowPlayingBarTop .mdl-slider-background-flex {
+    margin-top: 0;
+}
+
+/* Phones: a bit tighter, keep the big play button */
+@media (max-width: 700px) {
+    html.nocturne .videoOsdBottom {
+        padding-top: 16vh;
+    }
+
+    html.nocturne .nt-osd-logo {
+        max-width: 52vw;
+        max-height: 9vh;
+    }
+
+    html.nocturne .videoOsdBottom .buttons .paper-icon-button-light {
+        width: 42px;
+        height: 42px;
+    }
+
+    html.nocturne .videoOsdBottom .buttons .btnPause {
+        width: 52px;
+        height: 52px;
+    }
+}
+
+/* Watched / favorite states use the theme colors */
+html.nocturne .playstatebutton-icon-played {
+    color: var(--nt-accent) !important;
+}
+
+html.nocturne .ratingbutton-icon-withrating {
+    color: #ff5a7a !important;
+}
+
+@keyframes nt-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

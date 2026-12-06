@@ -4,6 +4,8 @@ Nocturne macht aus der Jellyfin-Weboberfläche einen dunklen, filmischen Streami
 
 - **Hero-Bereich** auf der Startseite: großes Hintergrundbild, links weich verschwommen, mit Titel-Logo, Infos, „Abspielen“ und „Mehr Infos“. Wechselt automatisch, mit Fortschrittsanzeige in den Punkten. Am Handy wischen, am PC mit den Punkten oder den Pfeiltasten wechseln.
 - **Navigationsleiste**: am PC eine schmale Icon-Leiste links, die beim Drüberfahren ausklappt. Am Handy eine Leiste unten (Startseite, Suche, Bibliotheken, Mehr).
+- **Eigene Icons**: ein durchgehendes Icon-Set (167 Icons), das Jellyfins Standard-Icons überall ersetzt – auch im Player und im Dashboard.
+- **Player**: Titel-Logo unten links, Fortschrittsbalken in der Akzentfarbe, großer Play-Knopf, Menüs im Glas-Look.
 - **Neuer Look überall**: eigene Schriften (Outfit, Inter), dunkle Farben mit Akzentfarbe, abgerundete Karten mit Hover-Effekt, Detailseiten mit Hintergrundbild, das sanft in die Seite übergeht.
 - **Einstellungen im Dashboard** (Dashboard → Plugins → Nocturne Theme).
 
@@ -75,11 +77,16 @@ Benötigt das .NET 10 SDK:
 
 Das ZIP landet in `dist/`.
 
+Icons ändern: `icons/icons.js` bearbeiten und `node scripts/build-icons.js` ausführen (Vorschau aller Icons: `node scripts/build-icons.js --preview vorschau.html`).
+
 ## Aufbau
 
 ```
 web/nocturne.css        Design (Farben, Schriften, Leiste, Hero, Karten, Detailseiten)
-web/nocturne.js         Navigationsleiste + Hero-Bereich
+web/nocturne.js         Navigationsleiste, Hero-Bereich, Player-Titel
+web/nocturne-icons.css  Icon-Set (erzeugt, nicht von Hand ändern)
+icons/icons.js          Quelle aller Icons (SVG auf 24er-Raster)
+scripts/build-icons.js  erzeugt nocturne-icons.css: node scripts/build-icons.js
 web/fonts/              Outfit & Inter (SIL Open Font License)
 manifest.json           Plugin-Repository für Jellyfin (wird von der Action gepflegt)
 VERSION, CHANGELOG.md   aktuelle Version und Änderungen

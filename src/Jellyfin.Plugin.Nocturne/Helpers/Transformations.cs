@@ -20,7 +20,8 @@ public static class Transformations
         string v = Uri.EscapeDataString(NocturnePlugin.AssetVersion);
 
         // Paths are relative to /web/ so servers running under a base URL keep working.
-        string tags = $"{Marker}<link rel=\"stylesheet\" href=\"../Nocturne/nocturne.css?v={v}\" />"
+        string tags = $"{Marker}<link rel=\"stylesheet\" href=\"../Nocturne/nocturne-icons.css?v={v}\" />"
+            + $"<link rel=\"stylesheet\" href=\"../Nocturne/nocturne.css?v={v}\" />"
             + $"<script defer src=\"../Nocturne/nocturne.js?v={v}\"></script>";
 
         int idx = contents.LastIndexOf("</head>", StringComparison.OrdinalIgnoreCase);
