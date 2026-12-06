@@ -7,7 +7,7 @@ Nocturne macht aus der Jellyfin-Weboberfläche einen dunklen, filmischen Streami
 - **Weiterschauen im Querformat** mit Fortschrittsbalken, Folgentitel und Restzeit – inklusive der nächsten Folgen deiner Serien.
 - **Top-10-Zeile** mit großen Ziffern (neu hinzugefügt, nach Bewertung oder am meisten geschaut).
 - **Neue Detailseite** im Stil des Heros: Hintergrundbild über den ganzen Bildschirm mit Logo, Infos, Inhaltsangabe, großen Knöpfen „Abspielen“ / „Fortsetzen · S1 F2“ und „Trailer“. Darunter Karten mit Details und Ton/Untertitel, runde Besetzungsbilder, bei Serien Staffel-Tabs mit Folgenliste samt Vorschaubildern.
-- **Sleep-Timer** im Player: 15–90 Minuten oder „Ende der Folge“, mit sanftem Ausblenden. Jellysleep wird nicht mehr gebraucht.
+- **Sleep-Timer** im Player, im Mini-Player und in der Warteschlange: 15–90 Minuten, „Ende der Folge“ oder „Ende des Titels“, mit sanftem Ausblenden – auch für Musik und Hörbücher und bei gesperrtem Bildschirm. Jellysleep wird nicht mehr gebraucht.
 - **Intro & Abspann überspringen** mit Zeitmarken aus der Community-Datenbank TheIntroDB – ohne weiteres Plugin.
 - **Anmeldeseite** mit wechselnden Hintergrundbildern aus deiner Bibliothek und Glas-Karte.
 - **Navigationsleiste**: am PC eine schmale Icon-Leiste links, die beim Drüberfahren ausklappt. Am Handy eine Leiste unten (Startseite, Suche, Bibliotheken, Mehr).

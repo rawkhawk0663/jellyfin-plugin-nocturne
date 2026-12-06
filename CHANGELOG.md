@@ -3,6 +3,11 @@
 Neue Version: Abschnitt oben ergänzen, Nummer in `VERSION` erhöhen, nach `main` pushen.
 Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `manifest.json` ein.
 
+## 1.3.1.0
+
+- Sleep-Timer jetzt auch für Musik und Hörbücher: Mond-Knopf im Mini-Player und in der Warteschlange, mit „Ende des Titels“.
+- Sleep-Timer läuft zuverlässig weiter, wenn der Bildschirm gesperrt oder der Browser im Hintergrund ist, und stoppt danach auch die automatisch startende nächste Folge bzw. den nächsten Titel.
+
 ## 1.3.0.0
 
 - Neue Detailseite: Hintergrundbild über den ganzen ersten Bildschirm mit Logo, Infos, Inhaltsangabe und Knöpfen im selben Stil wie der Hero der Startseite. Darunter Karten für Details (Regie, Studios, Genres …) und Video/Ton/Untertitel, Links als Chips, Besetzung mit runden Bildern.
