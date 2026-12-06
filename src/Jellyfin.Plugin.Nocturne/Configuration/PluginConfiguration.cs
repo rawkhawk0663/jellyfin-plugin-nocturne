@@ -64,6 +64,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether the sleep timer button is shown in the player.</summary>
     public bool SleepTimerEnabled { get; set; } = true;
 
+    /// <summary>Gets or sets a value indicating whether videos continue as sound only when a phone's screen is locked (experimental).</summary>
+    public bool BackgroundAudio { get; set; }
+
     /// <summary>Gets or sets a value indicating whether intro/credits markers are fetched from theintrodb.org.</summary>
     public bool IntroDbEnabled { get; set; } = true;
 

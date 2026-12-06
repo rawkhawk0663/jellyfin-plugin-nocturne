@@ -185,6 +185,17 @@
                     <div class="fieldDescription checkboxFieldDescription">Mond-Knopf im Player: Wiedergabe nach 15–90 Minuten oder am Ende der Folge leise ausblenden und pausieren. Ersetzt das Plugin Jellysleep.</div>
                 </div>
 
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="BackgroundAudio" />
+                        <span>Ton im Hintergrund (experimentell)</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">
+                        Nur Handy, nur Web-Player: Sperrst du den Bildschirm während ein Video läuft, spielt Nocturne den Ton allein weiter (Android hält Videos im Hintergrund an). Beim Entsperren springt das Video an die Stelle, bis zu der du zugehört hast. Der Sleep-Timer läuft dabei weiter.
+                        Während der Bildschirm aus ist, sieht Jellyfin die Folge als pausiert; der Fortschritt wird erst beim Entsperren übernommen. Funktioniert es auf deinem Gerät nicht, einfach wieder ausschalten.
+                    </div>
+                </div>
+
                 <h3 class="sectionTitle sectionTitle-cards" style="margin-top:2em">Intro &amp; Abspann überspringen (TheIntroDB)</h3>
 
                 <div class="checkboxContainer checkboxContainer-withDescription">
@@ -223,7 +234,7 @@
             const pluginId = '09a337a9-3962-401b-af8f-0d485b1146e7';
             const page = document.querySelector('#nocturneConfigPage');
             const checks = ['Enabled', 'NavEnabled', 'HideMyMedia', 'HeroEnabled', 'HeroHideWatched', 'HeroTrailers', 'HeroYouTubeTrailers',
-                'ContinueEnabled', 'Top10Enabled', 'DetailsEnabled', 'LoginBackdrops', 'HeroTrailersMobile', 'SleepTimerEnabled',
+                'ContinueEnabled', 'Top10Enabled', 'DetailsEnabled', 'LoginBackdrops', 'HeroTrailersMobile', 'SleepTimerEnabled', 'BackgroundAudio',
                 'IntroDbEnabled', 'IntroDbIntro', 'IntroDbRecap', 'IntroDbCredits', 'IntroDbPreview'];
             const values = ['AccentColor', 'HeroSource', 'HeroCollectionName', 'HeroItemTypes', 'HeroMaxItems', 'HeroInterval', 'Top10Source', 'Top10ItemTypes', 'IntroDbApiKey'];
 

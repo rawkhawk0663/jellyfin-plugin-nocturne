@@ -10,6 +10,7 @@
     window.__nocturneLoaded = true;
 
     const VERSION = '__NOCTURNE_VERSION__';
+    const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
     const RAIL_MIN_WIDTH = 900; // MUI "md" breakpoint used by the Jellyfin modern layout
 
     const DEFAULTS = {
@@ -30,6 +31,7 @@
         loginBackdrops: true,
         heroTrailersMobile: false,
         sleepTimerEnabled: true,
+        backgroundAudio: false,
         navEnabled: true,
         hideMyMedia: true,
         accentColor: ''
@@ -1564,8 +1566,21 @@
         }
     }
 
+    // Optional modules live in their own files and are only loaded when switched on.
+    function loadModule(file) {
+        if (!SCRIPT_SRC || document.querySelector(`script[data-nt-module="${file}"]`)) return;
+        const el = document.createElement('script');
+        el.src = SCRIPT_SRC.replace(/nocturne\.js(\?.*)?$/, `${file}$1`);
+        el.defer = true;
+        el.dataset.ntModule = file;
+        document.head.appendChild(el);
+    }
+
     async function start() {
         await loadConfig();
+        bridge.api = api;
+        bridge.config = () => config;
+        if (config.backgroundAudio) loadModule('nocturne-bgaudio.js');
         window.addEventListener('hashchange', schedule);
         document.addEventListener('visibilitychange', () => { if (document.hidden) stopTrailer(); else if (hero.el && document.contains(hero.el)) scheduleTrailer(); });
         window.addEventListener('resize', () => { schedule(); bleedHero(); });

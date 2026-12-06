@@ -7,6 +7,7 @@ Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `ma
 
 - Sleep-Timer jetzt auch für Musik und Hörbücher: Mond-Knopf im Mini-Player und in der Warteschlange, mit „Ende des Titels“.
 - Sleep-Timer läuft zuverlässig weiter, wenn der Bildschirm gesperrt oder der Browser im Hintergrund ist, und stoppt danach auch die automatisch startende nächste Folge bzw. den nächsten Titel.
+- Experimentell, standardmäßig aus: „Ton im Hintergrund“. Wird am Handy während eines Videos der Bildschirm gesperrt, läuft der Ton weiter; beim Entsperren springt das Video an die Stelle, bis zu der gehört wurde.
 
 ## 1.3.0.0
 

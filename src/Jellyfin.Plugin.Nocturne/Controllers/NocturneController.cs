@@ -78,6 +78,7 @@ public class NocturneController : ControllerBase
             c.LoginBackdrops,
             c.HeroTrailersMobile,
             c.SleepTimerEnabled,
+            c.BackgroundAudio,
             c.NavEnabled,
             c.HideMyMedia,
             c.AccentColor

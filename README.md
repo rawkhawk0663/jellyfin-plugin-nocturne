@@ -64,8 +64,18 @@ Dashboard → Plugins → Nocturne Theme:
 - Top 10: an/aus, sortiert nach neu hinzugefügt, Bewertung oder „am meisten geschaut“ (zählt die Wiedergaben **aller** Benutzer zusammen; jeder sieht trotzdem nur, worauf er Zugriff hat), Filme und/oder Serien
 - Neue Detailseite an/aus
 - Sleep-Timer an/aus
+- Ton im Hintergrund (experimentell, siehe unten)
 - TheIntroDB an/aus, welche Marken (Intro, Rückblick, Abspann, Vorschau), optionaler API-Schlüssel
 - Hintergrundbilder auf der Anmeldeseite an/aus. Achtung: Diese Bilder (nur Hintergründe, keine Titel) sind auch für Leute sichtbar, die nicht angemeldet sind.
+
+### Ton im Hintergrund (experimentell)
+
+Der Web-Player (Browser und Android-App) hält ein Video an, sobald der Bildschirm gesperrt wird. Mit dieser Option schaltet Nocturne dann auf eine reine Tonspur derselben Folge an derselben Stelle um. Beim Entsperren springt das Video dorthin, wo der Ton war, und läuft weiter. Der Sleep-Timer funktioniert auch währenddessen.
+
+- Standardmäßig aus. Der ganze Code steckt in `web/nocturne-bgaudio.js` und wird nur geladen, wenn die Option an ist. Ausschalten stellt das vorherige Verhalten wieder her.
+- Ob es klappt, hängt vom Gerät ab: Manche Browser oder Akku-Sparmodi lassen im Hintergrund keinen Ton starten. Dann bleibt das Video einfach pausiert, wie ohne Option.
+- Solange der Bildschirm gesperrt ist, sieht Jellyfin die Folge als pausiert. Der Fortschritt wird beim Entsperren aktualisiert.
+- Der Ton wird auf dem Server live in MP3 umgewandelt, das braucht etwas CPU.
 
 ### Intro & Abspann überspringen (TheIntroDB)
 
