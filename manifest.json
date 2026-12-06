@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/rawkhawk0663/jellyfin-plugin-nocturne/main/assets/logo.png",
     "versions": [
       {
+        "version": "1.2.0.0",
+        "changelog": "- „Weiterschauen“ im Querformat: mit Fortschrittsbalken, Folgentitel und Restzeit, enthält auch die nächsten Folgen deiner Serien.\n- Neue Top-10-Zeile mit großen Ziffern (neu hinzugefügt, nach Bewertung oder am meisten geschaut).\n- Trailer im Hero: startet nach ein paar Sekunden stumm statt des Standbilds, mit Lautsprecher-Knopf. Eigene Trailer-Dateien haben Vorrang, sonst YouTube.\n- Neue Detailseite: großes Hintergrundbild mit Logo, große Knöpfe „Abspielen“/„Fortsetzen“ und „Trailer“, Staffel-Tabs mit Folgenliste und Vorschaubildern.\n- Anmeldeseite mit wechselnden Hintergrundbildern aus der Bibliothek und Glas-Karte.\n- „Intro überspringen“-Knopf im Stil des Players.\n- Neue Einstellungen für alle Funktionen im Dashboard.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/rawkhawk0663/jellyfin-plugin-nocturne/releases/download/v1.2.0.0/nocturne-theme_1.2.0.0.zip",
+        "checksum": "32584364990406f62e4544e50f5fd1d5",
+        "timestamp": "2026-12-06T08:54:15Z"
+      },
+      {
         "version": "1.1.0.0",
         "changelog": "- Eigenes Icon-Set „Nocturne“ (167 Icons) ersetzt Jellyfins Material-Icons überall: Startseite, Menüs, Detailseiten, Dashboard und im Player.\n- Neuer Player-Look: Titel-Logo und Infos unten links, Fortschrittsbalken in der Akzentfarbe (wird beim Drüberfahren dicker), großer weißer Play/Pause-Knopf, runde Buttons, längerer weicher Verlauf.\n- Menüs im Player (Einstellungen, Untertitel, Tonspur) als Glas-Popover mit runden Ecken.\n- Mini-Player für Musik im Glas-Look.\n- Detailseite am PC zeigt das Hintergrundbild wieder (fehlte seit 1.0.0.0).\n- „Gesehen“-Haken in der Akzentfarbe statt Rot.",
         "targetAbi": "12.0.0.0",
