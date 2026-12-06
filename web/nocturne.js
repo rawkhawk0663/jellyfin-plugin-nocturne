@@ -1303,6 +1303,10 @@
     const osd = { id: null, loading: null };
 
     function playingItemId() {
+        // Jellyfin keeps the playing item's id on its own rating button; the video address only has it
+        // when the file is played directly (with HLS it is a blob: address).
+        const own = document.querySelector('#videoOsdPage:not(.hide) .btnUserRating[data-id]')?.dataset.id;
+        if (/^[0-9a-f]{32}$/i.test(own || '')) return own.toLowerCase();
         const v = document.querySelector('video.htmlvideoplayer') || document.querySelector('.videoPlayerContainer video');
         const m = /\/videos\/([0-9a-f]{32})\//i.exec(v?.currentSrc || v?.src || '');
         return m ? m[1].toLowerCase() : null;

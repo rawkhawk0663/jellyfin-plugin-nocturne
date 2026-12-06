@@ -3,6 +3,12 @@
 Neue Version: Abschnitt oben ergänzen, Nummer in `VERSION` erhöhen, nach `main` pushen.
 Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `manifest.json` ein.
 
+## 1.4.1.0
+
+- Behoben: Die Bildschirmsperre liess sich auf Touch-Geräten nicht mehr entsperren.
+- Behoben: Titel, Bewertung und „Folgen“ fehlten im Player, wenn umgewandelt (HLS) abgespielt wird, z. B. am Handy.
+- Knopfleiste bleibt einzeilig: Knöpfe anderer Plugins kommen nach rechts, und wenn der Platz nicht reicht, zeigen die Knöpfe nur noch Symbole.
+
 ## 1.4.0.0
 
 - Neuer Player im Kino-Layout: Titel oben links, Zurück/Play/Vorspulen gross in der Mitte (mit Sekunden im Symbol), Fortschrittsbalken über die ganze Breite mit Restzeit, unten beschriftete Knöpfe für Tempo, Folgen, Audio & Untertitel, Nächste Folge und Sleep-Timer.

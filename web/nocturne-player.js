@@ -155,6 +155,10 @@
 
         bar.append(speed, eps, tracks, next);
         buttons.prepend(bar);
+        // Everything after this (Jellyfin's icons and buttons other plugins add) goes to the right
+        const spacer = document.createElement('span');
+        spacer.className = 'nt-cine-spacer nt-cine-only';
+        buttons.appendChild(spacer);
     }
 
     function buildLayoutButton(buttons) {
@@ -202,6 +206,22 @@
         if (id && id !== state.itemId) loadItem(id);
         setShown(bottom.querySelector('.nt-cine-episodes'), state.item?.Type === 'Episode' && !!state.item.SeriesId);
         placeRating(bottom);
+        fitButtons(buttons);
+    }
+
+    // Labels only while everything fits on one line; otherwise icons only.
+    let fitSig = '';
+    function fitButtons(buttons) {
+        if (!html.classList.contains('nt-cine') || bottomHidden(buttons)) return;
+        const sig = `${window.innerWidth}|${[...buttons.querySelectorAll('button')].filter(b => b.offsetParent).length}`;
+        if (sig === fitSig) return;
+        fitSig = sig;
+        html.classList.remove('nt-cine-compact');
+        if (buttons.scrollWidth > buttons.clientWidth + 2) html.classList.add('nt-cine-compact');
+    }
+
+    function bottomHidden(el) {
+        return !el.offsetParent;
     }
 
     function setShown(el, on) {
@@ -462,15 +482,18 @@
         const layer = document.createElement('div');
         layer.className = 'nt-lock-layer';
         layer.innerHTML = `<button type="button" class="nt-lock-hint">${icon('lock')}<span><b>${esc(L('locked'))}</b>${esc(L('unlock'))}</span></button>`;
-        const swallow = e => { e.stopPropagation(); if (e.cancelable && e.type !== 'pointerdown') e.preventDefault(); };
-        ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick', 'contextmenu', 'wheel'].forEach(t => layer.addEventListener(t, swallow));
-        layer.addEventListener('click', e => {
-            swallow(e);
+        // Keep every touch away from Jellyfin, but never cancel it: on touch screens a cancelled touch
+        // produces no click, and the lock could not be opened again.
+        ['pointerdown', 'pointermove', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'click']
+            .forEach(t => layer.addEventListener(t, e => e.stopPropagation()));
+        ['dblclick', 'contextmenu'].forEach(t => layer.addEventListener(t, e => { e.stopPropagation(); e.preventDefault(); }));
+        layer.addEventListener('pointerup', e => {
+            e.stopPropagation();
             const hint = e.target.closest('.nt-lock-hint');
             if (hint && layer.classList.contains('show-hint')) { unlockScreen(); return; }
             layer.classList.add('show-hint');
             clearTimeout(state.hintTimer);
-            state.hintTimer = setTimeout(() => layer.classList.remove('show-hint'), 3500);
+            state.hintTimer = setTimeout(() => layer.classList.remove('show-hint'), 4000);
         });
         state.page.appendChild(layer);
         layer.classList.add('show-hint');
@@ -576,6 +599,7 @@
 
     document.addEventListener('ratechange', updateSpeedLabel, true);
     window.matchMedia('(pointer: coarse)').addEventListener?.('change', applyLayout);
+    window.addEventListener('resize', () => { fitSig = ''; schedule(); });
     window.addEventListener('hashchange', () => { if (!/^#!?\/video/.test(location.hash)) leave(); schedule(); });
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 

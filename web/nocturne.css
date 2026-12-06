@@ -3368,24 +3368,44 @@ html.nt-cine #videoOsdPage .videoOsdBottom .buttons {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-left: auto;
     order: 1;
 }
 
-html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnNtSleep { order: 2; }
-html.nt-cine #videoOsdPage .videoOsdBottom .buttons .volumeButtons { order: 3; margin-left: auto; }
-html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnNtLayout { order: 4; }
-html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnVideoOsdSettings { order: 5; }
-html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnAirPlay { order: 6; }
-html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnPip { order: 7; }
-html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnFullscreen { order: 8; }
+/* Left: our labelled buttons and the sleep timer. Right: everything else, also buttons other plugins add. */
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons {
+    flex-wrap: nowrap;
+}
+
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > * {
+    order: 4;
+    flex-shrink: 0;
+}
+
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > .nt-cine-actions { order: 1; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > .btnNtSleep { order: 2; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > .nt-cine-spacer { order: 3; flex: 1 1 0; min-width: 8px; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > .volumeButtons { order: 5; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > .btnNtLayout { order: 6; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > .btnVideoOsdSettings { order: 7; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > .btnAirPlay { order: 8; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > .btnPip { order: 9; }
+html.nt-cine #videoOsdPage .videoOsdBottom .buttons > .btnFullscreen { order: 10; }
 
 html.nt-touch.nt-cine #videoOsdPage .videoOsdBottom .buttons .volumeButtons {
     display: none;
 }
 
-html.nt-touch.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnVideoOsdSettings {
-    margin-left: auto;
+/* Not enough room for the labels (small phones, extra buttons from other plugins): icons only */
+html.nt-cine-compact .nt-cine-actions .nt-cine-label,
+html.nt-cine-compact #videoOsdPage .btnNtSleep .nt-cine-label {
+    display: none;
+}
+
+html.nt-cine-compact .nt-cine-actions .nt-cine-btn,
+html.nt-cine-compact #videoOsdPage .videoOsdBottom .buttons .btnNtSleep {
+    width: 46px;
+    padding: 0;
+    justify-content: center;
 }
 
 .nt-cine-actions .nt-cine-btn,
