@@ -50,7 +50,7 @@
             top10played: 'Am meisten geschaut', prev: 'Zurück', next: 'Weiter', trailer: 'Trailer',
             sound: 'Ton an/aus', episodes: 'Folgen', specials: 'Specials', playEp: 'abspielen', resumeEp: 'Fortsetzen',
             watched: 'Gesehen',
-            sleep: 'Sleep-Timer', sleepOff: 'Aus', sleepEp: 'Ende der Folge', sleepMin: 'Minuten',
+            sleep: 'Sleep-Timer', sleepOff: 'Aus', sleepEp: 'Ende der Folge', sleepTrack: 'Ende des Titels', sleepMin: 'Minuten',
             sleepDone: 'Sleep-Timer: Wiedergabe angehalten', sleepSet: 'Sleep-Timer aktiv'
         },
         en: {
@@ -63,7 +63,7 @@
             top10played: 'Most watched', prev: 'Previous', next: 'Next', trailer: 'Trailer',
             sound: 'Sound on/off', episodes: 'Episodes', specials: 'Specials', playEp: 'play', resumeEp: 'Resume',
             watched: 'Watched',
-            sleep: 'Sleep timer', sleepOff: 'Off', sleepEp: 'End of episode', sleepMin: 'minutes',
+            sleep: 'Sleep timer', sleepOff: 'Off', sleepEp: 'End of episode', sleepTrack: 'End of track', sleepMin: 'minutes',
             sleepDone: 'Sleep timer: playback paused', sleepSet: 'Sleep timer on'
         }
     };
@@ -1290,23 +1290,47 @@
 
     /* ------------------------------------------------------------------ */
     /* Sleep timer (per device, lives as long as the page)                 */
+    /* Works for video and for music / audiobooks. It is driven by the     */
+    /* media element's own events as well as a timer, because phones       */
+    /* throttle timers while the screen is locked.                         */
     /* ------------------------------------------------------------------ */
 
     const SLEEP_FADE = 20; // seconds of fading the volume before pausing
     const SLEEP_STEPS = [15, 30, 45, 60, 90];
-    const sleep = { mode: null, endAt: 0, itemId: null, stopAt: null, timer: null, fading: null, menu: null };
+    const sleep = { mode: null, endAt: 0, itemId: null, stopAt: null, timer: null, fading: null, menu: null, lastTick: 0 };
 
-    function sleepVideo() {
-        return document.querySelector('video.htmlvideoplayer') || document.querySelector('.videoPlayerContainer video');
+    // Hook for the optional background-audio module (nocturne-bgaudio.js): it can hand us the element that is really playing.
+    const bridge = window.Nocturne = window.Nocturne || {};
+    bridge.mediaOverride = bridge.mediaOverride || null;
+
+    function sleepMedia() {
+        const o = typeof bridge.mediaOverride === 'function' ? bridge.mediaOverride() : null;
+        if (o) return o;
+        const v = document.querySelector('video.htmlvideoplayer') || document.querySelector('.videoPlayerContainer video');
+        if (v && (v.currentSrc || v.src)) return v;
+        const a = document.querySelector('audio.mediaPlayerAudio');
+        if (a && (a.currentSrc || a.src)) return a;
+        return null;
+    }
+
+    function mediaItemId(el) {
+        if (!el) return null;
+        if (el.dataset?.ntItemId) return el.dataset.ntItemId;
+        const m = /\/(?:videos|audio)\/([0-9a-f]{32})\//i.exec(el.currentSrc || el.src || '');
+        return m ? m[1].toLowerCase() : null;
     }
 
     function sleepRemaining() {
         if (sleep.mode === 'time') return Math.max(0, (sleep.endAt - Date.now()) / 1000);
         if (sleep.mode === 'episode') {
-            const v = sleepVideo();
-            if (!v || !isFinite(v.duration)) return null;
-            const end = sleep.stopAt && sleep.stopAt < v.duration ? sleep.stopAt : v.duration;
-            return Math.max(0, end - v.currentTime);
+            const m = sleepMedia();
+            if (!m) return null;
+            const offset = +(m.dataset?.ntOffset || 0);
+            const pos = offset + m.currentTime;
+            const dur = +(m.dataset?.ntDuration || 0) || m.duration;
+            if (!isFinite(dur) || !dur) return null;
+            const end = sleep.stopAt && sleep.stopAt < dur ? sleep.stopAt : dur;
+            return Math.max(0, end - pos);
         }
         return null;
     }
@@ -1320,11 +1344,12 @@
     function setSleep(mode, minutes) {
         restoreSleepVolume();
         clearInterval(sleep.timer);
+        const media = sleepMedia();
         sleep.mode = mode;
         sleep.endAt = mode === 'time' ? Date.now() + minutes * 60000 : 0;
-        sleep.itemId = playingItemId();
+        sleep.itemId = mediaItemId(media);
         sleep.stopAt = null;
-        if (mode === 'episode' && sleep.itemId) {
+        if (mode === 'episode' && sleep.itemId && media?.tagName === 'VIDEO') {
             // Stop when the credits start, if the server knows where they are.
             getJson(`MediaSegments/${sleep.itemId}`, { includeSegmentTypes: 'Outro' })
                 .then(r => {
@@ -1346,40 +1371,57 @@
     }
 
     function tickSleep() {
-        const v = sleepVideo();
         if (!sleep.mode) return;
-        if (!v) { if (!/^\/video/.test(routePath())) setSleep(null); return; }
-        // "End of episode": the next episode already started (autoplay) → stop right away.
-        if (sleep.mode === 'episode' && sleep.itemId && playingItemId() && playingItemId() !== sleep.itemId) {
-            fireSleep(v);
+        sleep.lastTick = Date.now();
+        const m = sleepMedia();
+        if (!m) {
+            // Player closed: nothing left to put to sleep.
+            if (!/^\/(video|queue)/.test(routePath()) && !document.querySelector('.nowPlayingBar:not(.hide)')) setSleep(null);
+            return;
+        }
+        // "End of episode / track": the next item already started → stop right away.
+        const now = mediaItemId(m);
+        if (sleep.mode === 'episode' && sleep.itemId && now && now !== sleep.itemId) {
+            fireSleep(m);
             return;
         }
         if (sleep.mode === 'episode') document.querySelector('.upNextContainer:not(.hide) .btnHide')?.click();
         const left = sleepRemaining();
         if (left === null) return;
-        if (left <= SLEEP_FADE && !v.paused) {
-            if (!sleep.fading || sleep.fading.el !== v) sleep.fading = { el: v, volume: v.volume };
-            v.volume = Math.max(0, sleep.fading.volume * (left / SLEEP_FADE));
+        if (left <= SLEEP_FADE && !m.paused) {
+            if (!sleep.fading || sleep.fading.el !== m) sleep.fading = { el: m, volume: m.volume };
+            m.volume = Math.max(0, sleep.fading.volume * (left / SLEEP_FADE));
         }
-        if (left <= (sleep.mode === 'episode' ? 1.5 : 0.4)) fireSleep(v);
+        if (left <= (sleep.mode === 'episode' ? 1.5 : 0.4)) fireSleep(m);
         updateSleepButton();
     }
 
-    // After the timer fired, keep the next episode from starting (Jellyfin's "Up next" countdown).
-    function guardSleep(itemId) {
-        const until = Date.now() + 30000;
-        const iv = setInterval(() => {
-            if (Date.now() > until || sleep.mode) { clearInterval(iv); return; }
-            document.querySelector('.upNextContainer:not(.hide) .btnHide')?.click();
-            const v = sleepVideo();
-            const now = playingItemId();
-            if (v && now && now !== itemId && !v.paused) { v.pause(); clearInterval(iv); }
-        }, 400);
+    // Media events keep firing while sound plays with the screen locked, unlike throttled timers.
+    function onMediaTick() {
+        if (sleep.mode && Date.now() - sleep.lastTick > 400) tickSleep();
     }
 
-    function fireSleep(v) {
-        try { v.pause(); } catch { /* ignore */ }
-        guardSleep(playingItemId());
+    // After the timer fired, keep the next episode / track from starting.
+    function guardSleep(itemId) {
+        const until = Date.now() + 30000;
+        const stopNext = () => {
+            if (Date.now() > until || sleep.mode) return false;
+            document.querySelector('.upNextContainer:not(.hide) .btnHide')?.click();
+            const m = sleepMedia();
+            const now = mediaItemId(m);
+            if (m && now && now !== itemId && !m.paused) { m.pause(); return false; }
+            return true;
+        };
+        const iv = setInterval(() => { if (!stopNext()) clearInterval(iv); }, 400);
+        const onPlay = () => { if (!stopNext()) document.removeEventListener('playing', onPlay, true); };
+        document.addEventListener('playing', onPlay, true);
+        setTimeout(() => document.removeEventListener('playing', onPlay, true), 30000);
+    }
+
+    function fireSleep(m) {
+        try { m.pause(); } catch { /* ignore */ }
+        try { bridge.onSleep?.(m); } catch { /* ignore */ }
+        guardSleep(mediaItemId(m));
         setTimeout(restoreSleepVolume, 300);
         clearInterval(sleep.timer);
         sleep.mode = null;
@@ -1398,14 +1440,14 @@
     }
 
     function updateSleepButton() {
-        const btn = document.querySelector('.btnNtSleep');
-        if (!btn) return;
         const left = sleepRemaining();
-        btn.classList.toggle('is-active', !!sleep.mode);
-        const badge = btn.querySelector('.nt-sleep-badge');
         const text = !sleep.mode ? '' : sleep.mode === 'episode' && left === null ? '' : fmtClock(left);
-        if (badge.textContent !== text) badge.textContent = text;
-        btn.title = sleep.mode ? `${t('sleep')} · ${sleep.mode === 'episode' ? t('sleepEp') : text}` : t('sleep');
+        document.querySelectorAll('.btnNtSleep').forEach(btn => {
+            btn.classList.toggle('is-active', !!sleep.mode);
+            const badge = btn.querySelector('.nt-sleep-badge');
+            if (badge && badge.textContent !== text) badge.textContent = text;
+            btn.title = sleep.mode ? `${t('sleep')} · ${sleep.mode === 'episode' ? t('sleepEp') : text}` : t('sleep');
+        });
     }
 
     function closeSleepMenu() {
@@ -1420,9 +1462,10 @@
 
     function openSleepMenu(btn) {
         if (sleep.menu) { closeSleepMenu(); return; }
+        const isAudio = sleepMedia()?.tagName === 'AUDIO' && !document.querySelector('#videoOsdPage:not(.hide)');
         const opts = [
             ...SLEEP_STEPS.map(m => ({ label: `${m} ${t('sleepMin')}`, mode: 'time', m, on: false })),
-            { label: t('sleepEp'), mode: 'episode', on: sleep.mode === 'episode' },
+            { label: t(isAudio ? 'sleepTrack' : 'sleepEp'), mode: 'episode', on: sleep.mode === 'episode' },
             { label: t('sleepOff'), mode: null, on: !sleep.mode }
         ];
         const menu = document.createElement('div');
@@ -1442,31 +1485,57 @@
         document.body.appendChild(menu);
         const r = btn.getBoundingClientRect();
         const w = menu.offsetWidth;
+        const h = menu.offsetHeight;
         menu.style.left = `${Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2))}px`;
-        menu.style.bottom = `${window.innerHeight - r.top + 10}px`;
+        if (r.top > h + 20) menu.style.bottom = `${window.innerHeight - r.top + 10}px`;
+        else menu.style.top = `${r.bottom + 10}px`;
         sleep.menu = menu;
         setTimeout(() => document.addEventListener('pointerdown', onSleepOutside, true));
         menu.querySelector('.nt-sleep-opt')?.focus({ preventScroll: true });
     }
 
-    function updateSleep() {
-        const page = document.querySelector('#videoOsdPage:not(.hide)');
-        if (!config.sleepTimerEnabled || !page) {
-            if (!page) closeSleepMenu();
-            return;
-        }
-        const buttons = page.querySelector('.videoOsdBottom .buttons');
-        if (!buttons || buttons.querySelector('.btnNtSleep')) return;
+    function makeSleepButton(extraClass) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'btnNtSleep autoSize paper-icon-button-light';
+        btn.className = `btnNtSleep autoSize paper-icon-button-light ${extraClass || ''}`.trim();
         btn.setAttribute('aria-label', t('sleep'));
         btn.innerHTML = `<span class="xlargePaperIconButton nt-i" style="--nt-i: var(--nti-moon)" aria-hidden="true"></span><span class="nt-sleep-badge"></span>`;
-        btn.addEventListener('click', e => { e.stopPropagation(); openSleepMenu(btn); });
-        const anchor = buttons.querySelector('.btnVideoOsdSettings') || buttons.querySelector('.volumeButtons');
-        if (anchor) anchor.before(btn); else buttons.appendChild(btn);
-        updateSleepButton();
+        btn.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); openSleepMenu(btn); });
+        return btn;
     }
+
+    function updateSleep() {
+        if (!config.sleepTimerEnabled) return;
+        let added = false;
+        // Video player
+        const osdButtons = document.querySelector('#videoOsdPage:not(.hide) .videoOsdBottom .buttons');
+        if (osdButtons && !osdButtons.querySelector('.btnNtSleep')) {
+            const btn = makeSleepButton();
+            const anchor = osdButtons.querySelector('.btnVideoOsdSettings') || osdButtons.querySelector('.volumeButtons');
+            if (anchor) anchor.before(btn); else osdButtons.appendChild(btn);
+            added = true;
+        }
+        // Mini player at the bottom (music, audiobooks)
+        const barRight = document.querySelector('.nowPlayingBar .nowPlayingBarRight');
+        if (barRight && !barRight.querySelector('.btnNtSleep')) {
+            const btn = makeSleepButton('mediaButton');
+            const anchor = barRight.querySelector('.btnToggleContextMenu') || barRight.querySelector('.muteButton');
+            if (anchor) anchor.before(btn); else barRight.appendChild(btn);
+            added = true;
+        }
+        // Full "now playing" page
+        const secondary = document.querySelector('.nowPlayingSecondaryButtons');
+        if (secondary && !secondary.querySelector('.btnNtSleep')) {
+            secondary.prepend(makeSleepButton());
+            added = true;
+        }
+        if (added) updateSleepButton();
+        if (!document.querySelector('#videoOsdPage:not(.hide)') && !document.querySelector('.nowPlayingBar:not(.hide)')
+            && !document.querySelector('.nowPlayingSecondaryButtons')) closeSleepMenu();
+    }
+
+    document.addEventListener('timeupdate', onMediaTick, true);
+    document.addEventListener('visibilitychange', () => { if (sleep.mode) tickSleep(); });
 
     function schedule() {
         if (scheduled) return;
