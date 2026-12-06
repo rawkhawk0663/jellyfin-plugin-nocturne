@@ -2851,6 +2851,8 @@ html.nocturne.nt-login #loginPage .manualLoginForm > div:last-child:has(> .hide:
     position: fixed;
     z-index: 100000;
     min-width: 230px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 8px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 18px;
@@ -3917,3 +3919,12 @@ html.nt-locked body {
         grid-template-columns: 1fr;
     }
 }
+
+/* Sleep timer menu on low screens: two columns */
+.nt-sleep-menu.is-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 4px;
+    min-width: 340px;
+}
+.nt-sleep-menu.is-grid .nt-sleep-title { grid-column: 1 / -1; }

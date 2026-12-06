@@ -1620,11 +1620,20 @@
         });
         document.body.appendChild(menu);
         const r = btn.getBoundingClientRect();
+        const above = r.top - 22;
+        const below = window.innerHeight - r.bottom - 22;
+        // Low screens (phone held sideways): two columns, so every option stays reachable
+        if (menu.offsetHeight > Math.max(above, below)) menu.classList.add('is-grid');
         const w = menu.offsetWidth;
         const h = menu.offsetHeight;
         menu.style.left = `${Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2))}px`;
-        if (r.top > h + 20) menu.style.bottom = `${window.innerHeight - r.top + 10}px`;
-        else menu.style.top = `${r.bottom + 10}px`;
+        if (above >= h || above >= below) {
+            menu.style.bottom = `${window.innerHeight - r.top + 10}px`;
+            menu.style.maxHeight = `${Math.max(above, 120)}px`;
+        } else {
+            menu.style.top = `${r.bottom + 10}px`;
+            menu.style.maxHeight = `${Math.max(below, 120)}px`;
+        }
         sleep.menu = menu;
         setTimeout(() => document.addEventListener('pointerdown', onSleepOutside, true));
         menu.querySelector('.nt-sleep-opt')?.focus({ preventScroll: true });
@@ -1701,10 +1710,31 @@
     }
 
     // Optional modules live in their own files and are only loaded when switched on.
+    function moduleUrl(file) {
+        // Installed version wins: an app with an old cached page still gets the current module
+        const v = encodeURIComponent(config.version || VERSION);
+        const src = SCRIPT_SRC || document.querySelector('script[src*="Nocturne/nocturne.js"]')?.src || '';
+        if (src) return src.replace(/nocturne\.js(\?.*)?$/, `${file}?v=${v}`);
+        return api() ? api().getUrl(`Nocturne/${file}`, { v: config.version || VERSION }) : `../Nocturne/${file}?v=${v}`;
+    }
+
+    // Desktop apps keep the web page in their own cache: after a plugin update reload once to get the new files.
+    function reloadIfOutdated() {
+        if (!config.version || VERSION.startsWith('__') || config.version === VERSION) return false;
+        const key = 'nocturne-reloaded-for';
+        try {
+            if (sessionStorage.getItem(key) === config.version) return false;
+            sessionStorage.setItem(key, config.version);
+        } catch { return false; }
+        console.info(`[Nocturne] page runs ${VERSION}, server has ${config.version}: reloading`);
+        location.reload();
+        return true;
+    }
+
     function loadModule(file) {
-        if (!SCRIPT_SRC || document.querySelector(`script[data-nt-module="${file}"]`)) return;
+        if (document.querySelector(`script[data-nt-module="${file}"]`)) return;
         const el = document.createElement('script');
-        el.src = SCRIPT_SRC.replace(/nocturne\.js(\?.*)?$/, `${file}$1`);
+        el.src = moduleUrl(file);
         el.defer = true;
         el.dataset.ntModule = file;
         document.head.appendChild(el);
@@ -1712,6 +1742,7 @@
 
     async function start() {
         await loadConfig();
+        if (reloadIfOutdated()) return;
         bridge.api = api;
         bridge.config = () => config;
         Object.assign(bridge, {

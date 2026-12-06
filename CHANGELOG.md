@@ -3,6 +3,11 @@
 Neue Version: Abschnitt oben ergänzen, Nummer in `VERSION` erhöhen, nach `main` pushen.
 Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `manifest.json` ein.
 
+## 1.4.2.0
+
+- Behoben: Kino-Layout fehlte in der Jellyfin-Desktop-App. Die App hält die Seite im eigenen Speicher fest; Nocturne lädt sie nach einem Plugin-Update jetzt einmal selbst neu und holt den Player immer in der installierten Version.
+- Behoben: Das Sleep-Timer-Menü ging am quer gehaltenen Handy nach unten aus dem Bild. Es öffnet sich jetzt dort, wo Platz ist, bei wenig Höhe zweispaltig.
+
 ## 1.4.1.0
 
 - Behoben: Die Bildschirmsperre liess sich auf Touch-Geräten nicht mehr entsperren.

@@ -61,6 +61,7 @@ public class NocturneController : ControllerBase
         Response.Headers.CacheControl = "no-store";
         return Ok(new
         {
+            Version = NocturnePlugin.AssetVersion,
             c.HeroEnabled,
             c.HeroSource,
             c.HeroCollectionName,
