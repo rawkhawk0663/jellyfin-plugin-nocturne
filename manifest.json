@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/rawkhawk0663/jellyfin-plugin-nocturne/main/assets/logo.png",
     "versions": [
       {
+        "version": "1.3.0.0",
+        "changelog": "- Neue Detailseite: Hintergrundbild über den ganzen ersten Bildschirm mit Logo, Infos, Inhaltsangabe und Knöpfen im selben Stil wie der Hero der Startseite. Darunter Karten für Details (Regie, Studios, Genres …) und Video/Ton/Untertitel, Links als Chips, Besetzung mit runden Bildern.\n- Sleep-Timer im Player (Mond-Knopf): 15–90 Minuten oder „Ende der Folge“ (stoppt beim Abspann, wenn bekannt). Blendet den Ton sanft aus und verhindert, dass die nächste Folge startet. Ersetzt das Plugin Jellysleep.\n- Intro, Rückblick, Abspann und Vorschau überspringen mit Zeitmarken von TheIntroDB (theintrodb.org) – direkt im Plugin, als Jellyfin-Media-Segments.\n- Trailer im Hero auf Wunsch auch am Handy (Einstellung, standardmäßig aus).\n- „Nächste Folge“-Karte und Lautstärke-Anzeige im Player im Glas-Look.\n- Behoben: Serienseiten sprangen beim Öffnen nach unten.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/rawkhawk0663/jellyfin-plugin-nocturne/releases/download/v1.3.0.0/nocturne-theme_1.3.0.0.zip",
+        "checksum": "32f98281a52466e3887279a7ffd8128a",
+        "timestamp": "2026-12-06T11:20:40Z"
+      },
+      {
         "version": "1.2.0.0",
         "changelog": "- „Weiterschauen“ im Querformat: mit Fortschrittsbalken, Folgentitel und Restzeit, enthält auch die nächsten Folgen deiner Serien.\n- Neue Top-10-Zeile mit großen Ziffern (neu hinzugefügt, nach Bewertung oder am meisten geschaut).\n- Trailer im Hero: startet nach ein paar Sekunden stumm statt des Standbilds, mit Lautsprecher-Knopf. Eigene Trailer-Dateien haben Vorrang, sonst YouTube.\n- Neue Detailseite: großes Hintergrundbild mit Logo, große Knöpfe „Abspielen“/„Fortsetzen“ und „Trailer“, Staffel-Tabs mit Folgenliste und Vorschaubildern.\n- Anmeldeseite mit wechselnden Hintergrundbildern aus der Bibliothek und Glas-Karte.\n- „Intro überspringen“-Knopf im Stil des Players.\n- Neue Einstellungen für alle Funktionen im Dashboard.",
         "targetAbi": "12.0.0.0",
