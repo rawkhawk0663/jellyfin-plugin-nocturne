@@ -606,11 +606,22 @@ html:not(.nt-rail-on) .nt-slide-content {
     color: rgba(255, 255, 255, 0.82);
 }
 
-.nt-hero-meta .nt-dot {
+.nt-dot {
+    display: inline-block;
+    flex: none;
     width: 3px;
     height: 3px;
+    margin: 0 0.55em;
     border-radius: 50%;
+    background: currentColor;
+    opacity: 0.6;
+    vertical-align: middle;
+}
+
+.nt-hero-meta .nt-dot {
+    margin: 0;
     background: rgba(255, 255, 255, 0.5);
+    opacity: 1;
 }
 
 .nt-badge {
@@ -793,7 +804,7 @@ html:not(.nt-rail-on) .nt-hero-dots {
     .nt-hero {
         height: min(78vh, 150vw);
         min-height: 420px;
-        margin-bottom: -5vh;
+        margin-bottom: 12px;
     }
 
     .nt-slide-img {
@@ -1354,15 +1365,68 @@ html.nocturne .upNextContainer {
     border-radius: var(--nt-radius-lg);
 }
 
+html.nocturne .skip-button-container {
+    bottom: max(9rem, 17vh);
+}
+
 html.nocturne :is(.skip-button, .skipSegment, .btnSkipIntro, .skipIntro) {
-    background: rgba(255, 255, 255, 0.92) !important;
-    color: #0a0b10 !important;
+    display: flex;
+    width: fit-content;
+    margin-left: auto;
+    align-items: center;
+    gap: 10px;
+    margin-right: max(3.3%, 32px);
+    padding: 0 20px 0 26px !important;
+    height: 52px;
     border: 0 !important;
     border-radius: 999px !important;
-    padding: 0.8em 1.6em !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #0a0b10 !important;
     font-family: var(--nt-font-text) !important;
+    font-size: 1.02rem !important;
     font-weight: 600 !important;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4) !important;
+    letter-spacing: 0.01em;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+    transition: opacity 0.25s ease-out, transform 0.25s var(--nt-ease), background-color 0.2s !important;
+}
+
+html.nocturne .skip-button.skip-button-hidden {
+    transform: translateY(10px) scale(0.97);
+}
+
+html.nocturne .skip-button:hover,
+html.nocturne .skip-button:focus-visible {
+    background: #fff !important;
+    transform: scale(1.04);
+}
+
+html.nocturne .skip-button:focus-visible {
+    outline: 3px solid var(--nt-accent);
+    outline-offset: 3px;
+}
+
+html.nocturne .skip-button .material-icons {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #0a0b10;
+    color: #fff;
+    font-size: 18px;
+}
+
+@media (max-width: 600px) {
+    html.nocturne .skip-button-container {
+        bottom: 7.5rem;
+    }
+
+    html.nocturne :is(.skip-button, .skipSegment, .btnSkipIntro, .skipIntro) {
+        height: 44px;
+        margin-right: 16px;
+        padding: 0 14px 0 20px !important;
+        font-size: 0.92rem !important;
+    }
 }
 
 /* Settings / track menus over the player: glass popovers */
@@ -1470,4 +1534,985 @@ html.nocturne .ratingbutton-icon-withrating {
 @keyframes nt-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
+}
+
+/* ======================================================================
+   Home rows: Continue watching, Top 10
+   ====================================================================== */
+
+/* Our row replaces Jellyfin's "Continue watching" + "Next up" (video) */
+html.nt-continue-on #homeTab .homeSectionsContainer .verticalSection:has(.itemsContainer[data-monitor="videoplayback,markplayed"]) {
+    display: none;
+}
+
+.nt-rows {
+    position: relative;
+    z-index: 2;
+}
+
+.nt-row {
+    --nt-row-pad: max(3.3%, env(safe-area-inset-left));
+    margin: 0 0 2.2em;
+}
+
+.nt-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--nt-row-pad);
+    margin-bottom: 0.55em;
+}
+
+.nt-row-title {
+    margin: 0;
+    font-family: var(--nt-font-display);
+    font-size: clamp(1.15rem, 1.45vw, 1.5rem);
+    font-weight: 600;
+    color: var(--nt-text);
+}
+
+.nt-top10-mark {
+    display: inline-block;
+    margin-right: 0.35em;
+    padding: 0.06em 0.45em 0.1em;
+    border-radius: 6px;
+    background: var(--nt-accent);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.nt-row-nav {
+    display: flex;
+    gap: 8px;
+}
+
+.nt-row-btn {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nt-surface);
+    color: var(--nt-text);
+    font-size: 20px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.nt-row-btn:hover {
+    background: var(--nt-surface-2);
+}
+
+.nt-row-scroller,
+.nt-row-scroller.itemsContainer {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: clamp(10px, 1vw, 16px);
+    margin: 0;
+    padding: 6px var(--nt-row-pad) 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 var(--nt-row-pad);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+
+.nt-row-scroller::-webkit-scrollbar {
+    display: none;
+}
+
+/* Landscape cards */
+.nt-card {
+    flex: 0 0 auto;
+    width: clamp(240px, 22.5vw, 400px);
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nt-card-media {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--nt-bg-2);
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.25s var(--nt-ease), box-shadow 0.25s var(--nt-ease);
+}
+
+.nt-card-img {
+    position: absolute;
+    inset: 0;
+    background: center / cover no-repeat;
+    transition: transform 0.6s var(--nt-ease);
+}
+
+.nt-card-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(6, 7, 11, 0.75) 0%, rgba(6, 7, 11, 0) 45%), linear-gradient(to right, rgba(6, 7, 11, 0.45) 0%, rgba(6, 7, 11, 0) 50%);
+}
+
+.nt-card-logo {
+    position: absolute;
+    left: 14px;
+    bottom: 18px;
+    max-width: 46%;
+    max-height: 30%;
+    object-fit: contain;
+    object-position: left bottom;
+    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6));
+}
+
+.nt-card-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--nt-accent);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.nt-card-play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 54px;
+    height: 54px;
+    margin: -27px 0 0 -27px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0a0b10;
+    font-size: 24px;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.2s, transform 0.25s var(--nt-ease);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.nt-card-play .nt-i {
+    margin-left: 2px;
+}
+
+.nt-progress {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 9px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.28);
+    overflow: hidden;
+}
+
+.nt-progress > span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--nt-accent);
+}
+
+.nt-card-media:hover,
+.nt-card-media:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 16px 36px rgba(0, 0, 0, 0.5);
+}
+
+.nt-card-media:hover .nt-card-img,
+.nt-card-media:focus-visible .nt-card-img {
+    transform: scale(1.05);
+}
+
+.nt-card-media:hover .nt-card-play,
+.nt-card-media:focus-visible .nt-card-play {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.nt-card-text {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 2px 0;
+    color: var(--nt-text);
+    text-decoration: none;
+    min-width: 0;
+}
+
+.nt-card-title {
+    font-weight: 600;
+    font-size: 0.98rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nt-card-sub {
+    color: var(--nt-text-dim);
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nt-card-text:hover .nt-card-title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.nt-card-meta {
+    padding: 0 2px;
+    color: var(--nt-text-faint);
+    font-size: 0.82rem;
+}
+
+/* Top 10: big outlined numbers next to the poster */
+.nt-row-top10 .nt-row-scroller {
+    gap: 0;
+}
+
+.nt-top {
+    flex: 0 0 auto;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: clamp(230px, 18vw, 330px);
+    scroll-snap-align: start;
+    text-decoration: none;
+    color: var(--nt-text);
+}
+
+.nt-top-num {
+    position: relative;
+    z-index: 0;
+    flex: 0 0 50%;
+    margin-right: -6%;
+    font-family: var(--nt-font-display);
+    font-weight: 800;
+    font-size: clamp(7rem, 10.5vw, 12.5rem);
+    line-height: 0.76;
+    letter-spacing: -0.06em;
+    text-align: right;
+    color: var(--nt-bg);
+    -webkit-text-stroke: 3px rgba(255, 255, 255, 0.7);
+    paint-order: stroke fill;
+    transition: -webkit-text-stroke-color 0.25s;
+    user-select: none;
+}
+
+.nt-top:nth-child(10) .nt-top-num {
+    letter-spacing: -0.12em;
+    font-size: clamp(6rem, 9vw, 11rem);
+}
+
+.nt-top-poster {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 56%;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    background: var(--nt-bg-2) center / cover no-repeat;
+    box-shadow: -8px 0 22px rgba(0, 0, 0, 0.55);
+    transition: transform 0.25s var(--nt-ease), box-shadow 0.25s var(--nt-ease);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.nt-top-poster > span {
+    padding: 10px;
+    font-weight: 600;
+}
+
+.nt-top:hover .nt-top-poster,
+.nt-top:focus-visible .nt-top-poster {
+    transform: translateY(-4px);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+.nt-top:hover .nt-top-num {
+    -webkit-text-stroke-color: var(--nt-accent);
+}
+
+.nt-top:focus-visible {
+    outline: none;
+}
+
+@media (max-width: 899.95px) {
+    .nt-row-nav {
+        display: none;
+    }
+
+    .nt-card {
+        width: 72vw;
+    }
+
+    .nt-card-play {
+        opacity: 1;
+        transform: scale(0.8);
+        background: rgba(255, 255, 255, 0.85);
+    }
+
+    .nt-top {
+        width: 44vw;
+    }
+
+    .nt-top-num {
+        font-size: 30vw;
+        -webkit-text-stroke-width: 2px;
+    }
+}
+
+/* Hero trailers */
+.nt-slide-video {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.2s var(--nt-ease);
+    pointer-events: none;
+    z-index: 1;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 45%);
+    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 45%);
+}
+
+/* An iframe can't "cover": oversize it to 16:9 around the hero */
+.nt-slide-yt {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    width: max(100%, calc(100% * 16 / 9 * var(--nt-hero-ratio, 0.54)));
+    height: auto;
+    aspect-ratio: 16 / 9;
+    min-height: 100%;
+    transform: translate(-50%, -50%) scale(1.18);
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.nt-slide.is-trailer .nt-slide-video {
+    opacity: 1;
+}
+
+.nt-slide.is-trailer .nt-slide-img {
+    opacity: 0;
+    transition: opacity 1.2s var(--nt-ease);
+}
+
+.nt-slide.is-trailer .nt-slide-shade {
+    z-index: 2;
+}
+
+/* Keep the text readable over moving pictures and tuck the overview away */
+.nt-slide.is-trailer .nt-hero-overview {
+    opacity: 0;
+    max-height: 0;
+    margin: 0;
+    transition: opacity 0.6s, max-height 0.8s var(--nt-ease);
+}
+
+.nt-hero.has-trailer .nt-hero-dot.is-active span {
+    animation-play-state: paused;
+}
+
+.nt-hero-sound {
+    position: absolute;
+    right: var(--nt-gutter);
+    bottom: calc(7vh + 64px);
+    z-index: 5;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background: rgba(10, 11, 16, 0.35);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.nt-hero-sound[hidden] {
+    display: none;
+}
+
+.nt-hero-sound:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: #fff;
+}
+
+/* ======================================================================
+   Details page (redesign)
+   ====================================================================== */
+
+/* Buttons: "Play" as a big white pill with label, "Trailer" as glass pill, the rest as round glass buttons */
+html.nt-details-on .mainDetailButtons {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 1.1em 0 0.6em;
+}
+
+html.nt-details-on .mainDetailButtons .detailButton {
+    margin: 0;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+    transition: background-color 0.15s, transform 0.15s var(--nt-ease), box-shadow 0.15s;
+}
+
+html.nt-details-on .mainDetailButtons .detailButton:hover,
+html.nt-details-on .mainDetailButtons .detailButton:focus-visible {
+    background: rgba(255, 255, 255, 0.2);
+    outline: none;
+}
+
+html.nt-details-on .mainDetailButtons .detailButton:active {
+    transform: scale(0.95);
+}
+
+html.nt-details-on .mainDetailButtons .detailButton-content {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 100%;
+}
+
+html.nt-details-on .mainDetailButtons .detailButton-icon {
+    font-size: 22px;
+}
+
+html.nt-details-on .mainDetailButtons .detailButton.nt-has-label {
+    width: auto;
+    padding: 0 24px 0 20px;
+    border-radius: 8px !important;
+}
+
+html.nt-details-on .mainDetailButtons .btnPlay.nt-has-label {
+    height: 52px;
+    background: #fff;
+    border-color: #fff;
+    color: #0a0b10;
+}
+
+html.nt-details-on .mainDetailButtons .btnPlay.nt-has-label:hover,
+html.nt-details-on .mainDetailButtons .btnPlay.nt-has-label:focus-visible {
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+html.nt-details-on .mainDetailButtons .btnPlayTrailer.nt-has-label {
+    height: 52px;
+    background: rgba(118, 112, 150, 0.42);
+    border-color: transparent;
+}
+
+.nt-detail-label {
+    font-family: var(--nt-font-text);
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+/* Desktop: full-bleed backdrop, logo + info on the left, no poster */
+@media (min-width: 1000px) {
+    html.nt-details-on.layout-desktop .itemDetailPage .itemBackdrop {
+        height: 80vh;
+        background-attachment: scroll;
+        background-position: center 18%;
+        -webkit-mask-image: linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.55) 80%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.55) 80%, transparent 100%);
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .itemBackdrop::after {
+        background: linear-gradient(to right, rgba(6, 7, 11, 0.95) 0%, rgba(6, 7, 11, 0.7) 28%, rgba(6, 7, 11, 0.15) 58%, rgba(6, 7, 11, 0) 75%);
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .detailLogo {
+        display: none;
+    }
+
+    .nt-detail-logo {
+        display: block;
+        max-width: min(34vw, 520px);
+        max-height: 20vh;
+        margin: 0 0 18px;
+        object-fit: contain;
+        object-position: left bottom;
+        filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.5));
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .detailPagePrimaryContainer > .detailImageContainer {
+        display: none;
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .detailRibbon {
+        display: block;
+        height: auto;
+        margin-top: -40vh;
+        padding-left: 3.3%;
+        padding-right: 3.3%;
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .infoWrapper {
+        max-width: min(46vw, 760px);
+    }
+
+    /* With a logo the big name is redundant */
+    html.nt-details-on.layout-desktop .itemDetailPage .infoWrapper:has(.nt-detail-logo) .nameContainer > .itemName:only-child {
+        display: none;
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .nameContainer .itemName {
+        font-family: var(--nt-font-display);
+        font-size: clamp(2rem, 3.2vw, 3.2rem);
+        line-height: 1.05;
+        white-space: normal;
+        margin: 0 0 0.25em;
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .itemMiscInfo {
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .detailPagePrimaryContent {
+        padding-left: 3.3%;
+        padding-right: 3.3%;
+        padding-top: 0.4em;
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .detailPagePrimaryContent > .detailSection {
+        max-width: min(46vw, 760px);
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .overview {
+        font-size: 1.05rem;
+        line-height: 1.55;
+        color: rgba(255, 255, 255, 0.86);
+    }
+
+    html.nt-details-on.layout-desktop .itemDetailPage .detailPageWrapperContainer {
+        min-height: 0;
+    }
+}
+
+/* Series: our season tabs + episode list replace "Next up" and the season posters */
+html.nt-details-on .itemDetailPage.nt-has-episodes #childrenCollapsible,
+html.nt-details-on .itemDetailPage.nt-has-episodes #listChildrenCollapsible,
+html.nt-details-on .itemDetailPage.nt-has-episodes .nextUpSection {
+    display: none !important;
+}
+
+.nt-episodes {
+    margin: 1.8em 0 2.4em;
+    padding-right: 3.3%;
+}
+
+/* Phones: the logo is too big next to Jellyfin's mobile header */
+@media (max-width: 999.98px) {
+    .nt-detail-logo {
+        display: none;
+    }
+}
+
+.nt-season-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0 14px;
+    border-bottom: 1px solid var(--nt-line);
+    margin-bottom: 18px;
+}
+
+.nt-season-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.nt-season-tab {
+    flex: none;
+    padding: 9px 18px;
+    border: 1px solid var(--nt-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--nt-text-dim);
+    font-family: var(--nt-font-text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.nt-season-tab:hover {
+    color: var(--nt-text);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.nt-season-tab.is-active {
+    background: #fff;
+    border-color: #fff;
+    color: #0a0b10;
+}
+
+.nt-ep-list,
+.nt-ep-list.itemsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    transition: opacity 0.2s;
+}
+
+.nt-ep-list.is-loading {
+    opacity: 0.4;
+}
+
+.nt-ep {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(14px, 1.6vw, 24px);
+    padding: 12px;
+    margin: 0 -12px;
+    border-radius: 12px;
+    transition: background-color 0.15s;
+}
+
+.nt-ep:hover {
+    background: rgba(255, 255, 255, 0.045);
+}
+
+.nt-ep-thumb {
+    position: relative;
+    flex: 0 0 clamp(200px, 19vw, 300px);
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--nt-bg-2);
+    color: #fff;
+    cursor: pointer;
+}
+
+.nt-ep-thumb:hover .nt-card-play,
+.nt-ep-thumb:focus-visible .nt-card-play {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.nt-ep-thumb:hover .nt-card-img {
+    transform: scale(1.05);
+}
+
+.nt-ep-thumb:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.nt-ep-thumb .nt-card-play {
+    width: 46px;
+    height: 46px;
+    margin: -23px 0 0 -23px;
+    font-size: 20px;
+}
+
+.nt-ep-check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nt-accent);
+    color: #fff;
+    font-size: 16px;
+}
+
+.nt-ep.is-played .nt-card-img {
+    filter: saturate(0.6) brightness(0.75);
+}
+
+.nt-ep-body {
+    min-width: 0;
+    flex: 1;
+    padding-top: 4px;
+}
+
+.nt-ep-title {
+    display: block;
+    color: var(--nt-text);
+    font-size: 1.08rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nt-ep-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.nt-ep-num {
+    color: var(--nt-text-faint);
+}
+
+.nt-ep-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    color: var(--nt-text-faint);
+    font-size: 0.88rem;
+}
+
+.nt-ep-overview {
+    margin: 8px 0 0;
+    max-width: 75ch;
+    color: var(--nt-text-dim);
+    font-size: 0.94rem;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@media (max-width: 700px) {
+    .nt-ep {
+        flex-wrap: wrap;
+        gap: 10px 14px;
+    }
+
+    .nt-ep-thumb {
+        flex-basis: 44%;
+    }
+
+    .nt-ep-body {
+        flex-basis: 48%;
+        padding-top: 0;
+    }
+
+    .nt-ep-overview {
+        flex-basis: 100%;
+        -webkit-line-clamp: 2;
+    }
+
+    .nt-ep-thumb .nt-card-play {
+        opacity: 1;
+        transform: scale(0.75);
+    }
+}
+
+/* Separator dots inside flex rows that already space their items */
+:is(.nt-osd-sub, .nt-ep-meta) .nt-dot {
+    margin: 0;
+}
+
+/* ======================================================================
+   Login page
+   ====================================================================== */
+#nt-login-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--nt-bg);
+}
+
+#nt-login-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(70% 90% at 50% 50%, rgba(6, 7, 11, 0.25), rgba(6, 7, 11, 0.8)),
+        linear-gradient(to top, var(--nt-bg) 0%, rgba(6, 7, 11, 0) 45%);
+}
+
+.nt-login-slide {
+    position: absolute;
+    inset: -2%;
+    background: center / cover no-repeat;
+    opacity: 0;
+    transform: scale(1.02);
+    transition: opacity 1.8s var(--nt-ease);
+}
+
+.nt-login-slide.is-active {
+    opacity: 1;
+    animation: nt-kenburns 16s linear forwards;
+}
+
+@keyframes nt-kenburns {
+    from { transform: scale(1.02) translate3d(0, 0, 0); }
+    to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nt-login-slide.is-active { animation: none; }
+}
+
+html.nt-login-bg-on .skinHeader {
+    background: transparent !important;
+}
+
+html.nocturne.nt-login #loginPage {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding: 80px 16px 40px;
+}
+
+html.nocturne.nt-login #loginPage > div {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 34px 32px 26px !important;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 22px;
+    background: rgba(14, 15, 22, 0.62);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(26px) saturate(1.3);
+    backdrop-filter: blur(26px) saturate(1.3);
+}
+
+html.nocturne.nt-login #loginPage:has(.visualLoginForm:not(.hide)) > div {
+    max-width: 760px;
+}
+
+html.nocturne.nt-login #loginPage .manualLoginForm,
+html.nocturne.nt-login #loginPage .visualLoginForm,
+html.nocturne.nt-login #loginPage .readOnlyContent {
+    max-width: none !important;
+    width: 100%;
+}
+
+html.nocturne.nt-login #loginPage :is(.manualLoginForm, .visualLoginForm) h1 {
+    margin: 0 0 22px;
+    font-family: var(--nt-font-display);
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-align: center;
+}
+
+html.nocturne.nt-login #loginPage .emby-input {
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.nocturne.nt-login #loginPage .emby-input:focus {
+    border-color: var(--nt-accent);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+html.nocturne.nt-login #loginPage .emby-button {
+    height: 48px;
+    margin: 8px 0 0;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+html.nocturne.nt-login #loginPage .button-submit {
+    margin-top: 18px;
+    background: #fff;
+    color: #0b0c12;
+}
+
+html.nocturne.nt-login #loginPage .button-submit:hover {
+    background: rgba(255, 255, 255, 0.86);
+}
+
+html.nocturne.nt-login #loginPage .emby-button.cancel,
+html.nocturne.nt-login #loginPage .btnSelectServer {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+html.nocturne.nt-login #loginPage .emby-button.cancel:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+html.nocturne.nt-login #loginPage .readOnlyContent {
+    margin-top: 6px;
+}
+
+html.nocturne.nt-login #loginPage .loginDisclaimer {
+    margin-top: 14px;
+    color: var(--nt-text-faint);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+html.nocturne.nt-login #loginPage #divUsers .card {
+    transition: transform 0.25s var(--nt-ease);
+}
+
+html.nocturne.nt-login #loginPage #divUsers .card:hover {
+    transform: translateY(-3px);
+}
+
+html.nocturne.nt-login #loginPage #divUsers .cardBox,
+html.nocturne.nt-login #loginPage #divUsers .cardScalable {
+    border-radius: 50%;
+}
+
+@media (max-width: 520px) {
+    html.nocturne.nt-login #loginPage > div {
+        padding: 26px 20px 20px !important;
+        border-radius: 18px;
+    }
+}
+
+html.nocturne.nt-login #loginPage .loginDisclaimerContainer:has(.loginDisclaimer:empty) {
+    display: none;
+}
+
+html.nocturne.nt-login #loginPage .manualLoginForm > div:last-child:has(> .hide:only-child) {
+    display: none;
 }

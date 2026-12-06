@@ -28,6 +28,30 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether watched items are left out of the hero.</summary>
     public bool HeroHideWatched { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether trailers start (muted) in the hero after a few seconds.</summary>
+    public bool HeroTrailers { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether YouTube trailers may be used when there is no local trailer.</summary>
+    public bool HeroYouTubeTrailers { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether the "Continue watching" row (landscape, with progress) is shown.</summary>
+    public bool ContinueEnabled { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether the Top 10 row is shown.</summary>
+    public bool Top10Enabled { get; set; } = true;
+
+    /// <summary>Gets or sets what the Top 10 ranks: latest or rating.</summary>
+    public string Top10Source { get; set; } = "latest";
+
+    /// <summary>Gets or sets the item types in the Top 10 (comma separated).</summary>
+    public string Top10ItemTypes { get; set; } = "Movie,Series";
+
+    /// <summary>Gets or sets a value indicating whether the redesigned details page (big buttons, season tabs, episode list) is used.</summary>
+    public bool DetailsEnabled { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether the login page shows rotating backdrops from the library (visible before sign-in).</summary>
+    public bool LoginBackdrops { get; set; } = true;
+
     /// <summary>Gets or sets a value indicating whether the navigation rail / bottom bar is shown.</summary>
     public bool NavEnabled { get; set; } = true;
 

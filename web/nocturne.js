@@ -20,6 +20,14 @@
         heroMaxItems: 8,
         heroInterval: 9,
         heroHideWatched: false,
+        heroTrailers: true,
+        heroYouTubeTrailers: true,
+        continueEnabled: true,
+        top10Enabled: true,
+        top10Source: 'latest', // latest | rating | played
+        top10ItemTypes: 'Movie,Series',
+        detailsEnabled: true,
+        loginBackdrops: true,
         navEnabled: true,
         hideMyMedia: true,
         accentColor: ''
@@ -34,13 +42,23 @@
             search: 'Suche', home: 'Startseite', favorites: 'Favoriten', more: 'Mehr',
             play: 'Abspielen', resume: 'Fortsetzen', info: 'Mehr Infos',
             season: 'Staffel', seasons: 'Staffeln', min: 'Min.', h: 'Std.',
-            slide: 'Titel', episode: 'Folge'
+            slide: 'Titel', episode: 'Folge',
+            continueWatching: 'Weiterschauen', nextEpisode: 'Nächste Folge', newEpisode: 'Neue Folge',
+            left: 'noch', top10: 'Top 10', top10latest: 'Neu bei uns', top10rating: 'Am besten bewertet',
+            top10played: 'Am meisten geschaut', prev: 'Zurück', next: 'Weiter', trailer: 'Trailer',
+            sound: 'Ton an/aus', episodes: 'Folgen', specials: 'Specials', playEp: 'abspielen', resumeEp: 'Fortsetzen',
+            watched: 'Gesehen'
         },
         en: {
             search: 'Search', home: 'Home', favorites: 'Favorites', more: 'More',
             play: 'Play', resume: 'Resume', info: 'More info',
             season: 'Season', seasons: 'Seasons', min: 'min', h: 'h',
-            slide: 'Title', episode: 'Episode'
+            slide: 'Title', episode: 'Episode',
+            continueWatching: 'Continue watching', nextEpisode: 'Next episode', newEpisode: 'New episode',
+            left: 'left', top10: 'Top 10', top10latest: 'New here', top10rating: 'Top rated',
+            top10played: 'Most watched', prev: 'Previous', next: 'Next', trailer: 'Trailer',
+            sound: 'Sound on/off', episodes: 'Episodes', specials: 'Specials', playEp: 'play', resumeEp: 'Resume',
+            watched: 'Watched'
         }
     };
 
@@ -357,7 +375,10 @@
         index: 0,
         timer: null,
         el: null,
-        paused: false
+        paused: false,
+        trailer: null,      // { slide, el, kind, maxTimer }
+        trailerWait: null,  // timeout before a trailer starts
+        muted: true
     };
 
     function heroQuery() {
@@ -365,7 +386,7 @@
             IncludeItemTypes: config.heroItemTypes || 'Movie,Series',
             Recursive: true,
             ImageTypes: 'Backdrop',
-            Fields: 'Overview,Genres,ProductionYear,OfficialRating,CommunityRating,RunTimeTicks,ChildCount,UserData,Taglines',
+            Fields: 'Overview,Genres,ProductionYear,OfficialRating,CommunityRating,RunTimeTicks,ChildCount,UserData,Taglines,RemoteTrailers,LocalTrailerCount',
             EnableImageTypes: 'Backdrop,Logo,Primary',
             ImageTypeLimit: 1,
             Limit: Math.max(1, Math.min(20, parseInt(config.heroMaxItems, 10) || 8))
@@ -485,6 +506,7 @@
         el.style.setProperty('--nt-interval', `${Math.max(3, parseInt(config.heroInterval, 10) || 9)}s`);
         el.innerHTML = `
             <div class="nt-hero-slides">${items.map(slideHtml).join('')}</div>
+            <button type="button" class="nt-hero-sound" hidden aria-label="${esc(t('sound'))}" title="${esc(t('sound'))}"></button>
             ${items.length > 1 ? `
             <div class="nt-hero-dots" role="tablist">
                 ${items.map((it, i) => `<button type="button" class="nt-hero-dot${i === hero.index ? ' is-active' : ''}" data-index="${i}" role="tab" aria-label="${esc(it.Name)}"><span></span></button>`).join('')}
@@ -495,6 +517,16 @@
             if (e.key === 'ArrowLeft') { go(hero.index - 1, true); e.preventDefault(); }
             if (e.key === 'ArrowRight') { go(hero.index + 1, true); e.preventDefault(); }
         });
+        el.querySelector('.nt-hero-sound').addEventListener('click', () => setMuted(!hero.muted));
+        // Trailers only while the hero is on screen
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                const visible = entries[0].isIntersecting;
+                hero.visible = visible;
+                if (!visible) stopTrailer();
+                else if (!hero.trailer) scheduleTrailer();
+            }, { threshold: 0.4 }).observe(el);
+        }
         el.querySelector('.nt-hero-dots')?.addEventListener('click', e => {
             const d = e.target.closest('.nt-hero-dot');
             if (d) go(parseInt(d.dataset.index, 10), true);
@@ -526,7 +558,133 @@
         el.querySelectorAll('.nt-hero-dot').forEach((d, k) => d.classList.toggle('is-active', k === hero.index));
         loadSlideImage(slides[hero.index]);
         loadSlideImage(slides[(hero.index + 1) % n]);
+        stopTrailer();
+        scheduleTrailer();
         if (user) restartTimer();
+    }
+
+    /* Trailers: after a few seconds on a slide the trailer fades in (muted). */
+
+    const TRAILER_DELAY = 4000;
+    const TRAILER_MAX = 75000;
+
+    function trailersAllowed() {
+        return config.heroTrailers && isWide() && !document.hidden && hero.visible !== false
+            && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            && !(navigator.connection && navigator.connection.saveData);
+    }
+
+    function youTubeId(url) {
+        const m = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/i.exec(url || '');
+        return m ? m[1] : null;
+    }
+
+    function scheduleTrailer() {
+        clearTimeout(hero.trailerWait);
+        if (!trailersAllowed()) return;
+        const index = hero.index;
+        hero.trailerWait = setTimeout(() => {
+            if (hero.index === index && hero.el && document.contains(hero.el)) startTrailer(index);
+        }, TRAILER_DELAY);
+    }
+
+    async function startTrailer(index) {
+        const item = hero.items?.[index];
+        const slide = hero.el?.querySelectorAll('.nt-slide')[index];
+        if (!item || !slide || hero.trailer) return;
+        const media = slide.querySelector('.nt-slide-media');
+
+        let localId = null;
+        if (item.LocalTrailerCount > 0) {
+            try {
+                const list = await getJson(`Users/${userId()}/Items/${item.Id}/LocalTrailers`);
+                localId = list?.[0]?.Id || null;
+            } catch { /* fall back to YouTube */ }
+        }
+        if (hero.index !== index || hero.trailer) return;
+
+        const yt = config.heroYouTubeTrailers ? (item.RemoteTrailers || []).map(r => youTubeId(r.Url)).find(Boolean) : null;
+        if (!localId && !yt) return;
+
+        const done = () => {
+            if (hero.trailer?.slide === slide) { stopTrailer(); go(hero.index + 1, true); }
+        };
+        const show = () => {
+            if (hero.trailer?.slide !== slide) return;
+            slide.classList.add('is-trailer');
+            hero.el.classList.add('has-trailer');
+        };
+
+        let el;
+        if (localId) {
+            el = document.createElement('video');
+            el.className = 'nt-slide-video';
+            el.muted = hero.muted;
+            el.playsInline = true;
+            el.autoplay = true;
+            el.preload = 'auto';
+            el.src = api().getUrl(`Videos/${localId}/stream`, { static: true, api_key: api().accessToken() });
+            el.addEventListener('playing', show, { once: true });
+            el.addEventListener('ended', done);
+            el.addEventListener('error', () => { if (hero.trailer?.el === el) stopTrailer(); });
+        } else {
+            el = document.createElement('iframe');
+            el.className = 'nt-slide-video nt-slide-yt';
+            el.allow = 'autoplay; encrypted-media; picture-in-picture';
+            el.referrerPolicy = 'strict-origin-when-cross-origin'; // YouTube refuses embeds without a referrer (error 153)
+            el.setAttribute('tabindex', '-1');
+            el.setAttribute('aria-hidden', 'true');
+            el.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=${hero.muted ? 1 : 0}&controls=0&disablekb=1`
+                + `&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+            // Only fade in once the player reports "playing"; errors and "not embeddable" stay invisible.
+            const onMsg = e => {
+                if (e.source !== el.contentWindow || !/youtube/.test(e.origin)) return;
+                let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+                const state = d?.info?.playerState ?? (d?.event === 'onStateChange' ? d.info : undefined);
+                if (state === 1) show();
+                if (state === 0) done();
+                if (d?.event === 'onError') { if (hero.trailer?.el === el) stopTrailer(); }
+            };
+            window.addEventListener('message', onMsg);
+            el.addEventListener('load', () => {
+                el.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+            }, { once: true });
+            el._ntCleanup = () => window.removeEventListener('message', onMsg);
+        }
+        hero.trailer = { slide, el, kind: localId ? 'local' : 'yt', maxTimer: setTimeout(done, TRAILER_MAX) };
+        media.appendChild(el);
+        updateSoundButton();
+    }
+
+    function stopTrailer() {
+        clearTimeout(hero.trailerWait);
+        const tr = hero.trailer;
+        if (!tr) return;
+        hero.trailer = null;
+        clearTimeout(tr.maxTimer);
+        tr.slide.classList.remove('is-trailer');
+        hero.el?.classList.remove('has-trailer');
+        if (tr.el.tagName === 'VIDEO') { try { tr.el.pause(); tr.el.removeAttribute('src'); tr.el.load(); } catch { /* ignore */ } }
+        tr.el._ntCleanup?.();
+        setTimeout(() => tr.el.remove(), 500);
+        updateSoundButton();
+    }
+
+    function setMuted(muted) {
+        hero.muted = muted;
+        const tr = hero.trailer;
+        if (!tr) return;
+        if (tr.kind === 'local') tr.el.muted = muted;
+        else tr.el.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: muted ? 'mute' : 'unMute', args: [] }), '*');
+        updateSoundButton();
+    }
+
+    function updateSoundButton() {
+        const b = hero.el?.querySelector('.nt-hero-sound');
+        if (!b) return;
+        b.hidden = !hero.trailer;
+        b.innerHTML = ic(hero.muted ? 'volume_off' : 'volume_up');
+        b.setAttribute('aria-pressed', hero.muted ? 'false' : 'true');
     }
 
     function restartTimer() {
@@ -539,7 +697,7 @@
         });
         hero.timer = setInterval(() => {
             if (!hero.el || !document.contains(hero.el)) { clearInterval(hero.timer); return; }
-            if (hero.paused || document.hidden) return;
+            if (hero.paused || document.hidden || hero.trailer) return;
             go(hero.index + 1, false);
         }, ms);
     }
@@ -566,7 +724,7 @@
         const homeTab = document.querySelector('#indexPage #homeTab');
         const want = config.heroEnabled && !!userId() && !!homeTab && isHomeTab() && navAllowedHere();
         html.classList.toggle('nt-hero-on', want);
-        if (!want) return;
+        if (!want) { stopTrailer(); return; }
         if (homeTab.querySelector(':scope > .nt-hero')) { bleedHero(); return; }
 
         const items = await loadHeroItems();
@@ -580,6 +738,213 @@
         bleedHero();
         go(hero.index, false);
         restartTimer();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Home rows: Continue watching (landscape) and Top 10                 */
+    /* ------------------------------------------------------------------ */
+
+    const rows = { user: null, stale: true, loading: null, data: null };
+
+    function getJson(path, params) {
+        return api().getJSON(api().getUrl(path, params));
+    }
+
+    function remainingText(item) {
+        const total = item.RunTimeTicks || 0;
+        const pos = item.UserData?.PlaybackPositionTicks || 0;
+        if (!total || !pos) return item.RunTimeTicks ? formatRuntime(item.RunTimeTicks) : '';
+        const mins = Math.max(1, Math.round((total - pos) / 600000000));
+        return lang() === 'de' ? `${t('left')} ${formatRuntime(mins * 600000000)}` : `${formatRuntime(mins * 600000000)} ${t('left')}`;
+    }
+
+    function episodeLabel(item) {
+        const se = [item.ParentIndexNumber != null ? `S${item.ParentIndexNumber}` : '', item.IndexNumber != null ? `${t('episode').charAt(0)}${item.IndexNumber}` : '']
+            .filter(Boolean).join(' · ');
+        return se ? `${se} · ${item.Name}` : item.Name;
+    }
+
+    // Landscape picture for a card: episode still, else the series' artwork; movies use their backdrop.
+    function wideImage(item, width) {
+        const p = { maxWidth: width, quality: 85 };
+        if (item.Type === 'Episode') {
+            if (item.ImageTags?.Primary) return imageUrl(item.Id, 'Primary', { ...p, tag: item.ImageTags.Primary });
+            if (item.ParentBackdropItemId && item.ParentBackdropImageTags?.length) {
+                return imageUrl(item.ParentBackdropItemId, 'Backdrop/0', { ...p, tag: item.ParentBackdropImageTags[0] });
+            }
+            if (item.ParentThumbItemId) return imageUrl(item.ParentThumbItemId, 'Thumb', { ...p, tag: item.ParentThumbImageTag });
+            if (item.SeriesId && item.SeriesPrimaryImageTag) return imageUrl(item.SeriesId, 'Primary', { ...p, tag: item.SeriesPrimaryImageTag });
+        }
+        if (item.BackdropImageTags?.length) return imageUrl(item.Id, 'Backdrop/0', { ...p, tag: item.BackdropImageTags[0] });
+        if (item.ImageTags?.Thumb) return imageUrl(item.Id, 'Thumb', { ...p, tag: item.ImageTags.Thumb });
+        if (item.ImageTags?.Primary) return imageUrl(item.Id, 'Primary', { ...p, tag: item.ImageTags.Primary });
+        return '';
+    }
+
+    function logoFor(item) {
+        if (item.ImageTags?.Logo) return { id: item.Id, tag: item.ImageTags.Logo };
+        if (item.ParentLogoItemId && item.ParentLogoImageTag) return { id: item.ParentLogoItemId, tag: item.ParentLogoImageTag };
+        return null;
+    }
+
+    function playAttrs(item, action) {
+        const serverId = item.ServerId || api().serverId();
+        return `data-action="${action}" data-id="${esc(item.Id)}" data-serverid="${esc(serverId)}" data-type="${esc(item.Type)}"`
+            + ` data-isfolder="${item.IsFolder ? 'true' : 'false'}" data-mediatype="${esc(item.MediaType || 'Video')}"`
+            + ` data-positionticks="${esc(item.UserData?.PlaybackPositionTicks || 0)}"`;
+    }
+
+    function detailsHref(id, serverId) {
+        return `#/details?id=${esc(id)}&serverId=${esc(serverId || api().serverId())}`;
+    }
+
+    function continueCardHtml(entry) {
+        const item = entry.item;
+        const isEp = item.Type === 'Episode';
+        const pct = Math.min(100, Math.max(0, item.UserData?.PlayedPercentage || 0));
+        const img = wideImage(item, 720);
+        const logo = logoFor(item);
+        const badge = entry.next ? `<span class="nt-card-badge">${t('nextEpisode')}</span>` : '';
+        const title = isEp ? (item.SeriesName || item.Name) : item.Name;
+        const sub = isEp ? episodeLabel(item) : (item.ProductionYear || '');
+        return `
+        <div class="nt-card nt-card-wide">
+            <button type="button" class="nt-card-media itemAction" ${playAttrs(item, entry.next ? 'play' : 'resume')} aria-label="${esc(title)}">
+                <span class="nt-card-img"${img ? ` style="background-image:url('${esc(img)}')"` : ''}></span>
+                <span class="nt-card-shade"></span>
+                ${logo ? `<img class="nt-card-logo" loading="lazy" src="${esc(imageUrl(logo.id, 'Logo', { maxWidth: 320, quality: 90, tag: logo.tag }))}" alt="">` : ''}
+                ${badge}
+                <span class="nt-card-play">${ic('play')}</span>
+                ${pct > 0 ? `<span class="nt-progress"><span style="width:${pct.toFixed(1)}%"></span></span>` : ''}
+            </button>
+            <a class="nt-card-text" href="${detailsHref(isEp && item.SeriesId ? item.SeriesId : item.Id, item.ServerId)}">
+                <span class="nt-card-title">${esc(title)}</span>
+                <span class="nt-card-sub">${esc(sub)}</span>
+            </a>
+            <span class="nt-card-meta">${esc(entry.next ? (item.RunTimeTicks ? formatRuntime(item.RunTimeTicks) : '') : remainingText(item))}</span>
+        </div>`;
+    }
+
+    function topCardHtml(item, i) {
+        const tag = item.ImageTags?.Primary;
+        const img = tag ? imageUrl(item.Id, 'Primary', { maxWidth: 400, quality: 85, tag }) : '';
+        return `
+        <a class="nt-top" href="${detailsHref(item.Id, item.ServerId)}" title="${esc(item.Name)}">
+            <span class="nt-top-num" aria-hidden="true">${i + 1}</span>
+            <span class="nt-top-poster"${img ? ` style="background-image:url('${esc(img)}')"` : ''}>${img ? '' : `<span>${esc(item.Name)}</span>`}</span>
+        </a>`;
+    }
+
+    function rowHtml(key, title, cards) {
+        return `
+        <section class="nt-row nt-row-${key}" data-row="${key}">
+            <div class="nt-row-head">
+                <h2 class="nt-row-title">${title}</h2>
+                <div class="nt-row-nav">
+                    <button type="button" class="nt-row-btn" data-dir="-1" aria-label="${esc(t('prev'))}">${ic('chevron_left')}</button>
+                    <button type="button" class="nt-row-btn" data-dir="1" aria-label="${esc(t('next'))}">${ic('chevron_right')}</button>
+                </div>
+            </div>
+            <div class="nt-row-scroller" is="emby-itemscontainer">${cards}</div>
+        </section>`;
+    }
+
+    const LIST_FIELDS = 'PrimaryImageAspectRatio,Overview';
+    const LIST_IMAGES = 'Primary,Backdrop,Thumb,Logo';
+
+    async function loadContinue(uid) {
+        const common = { userId: uid, Fields: LIST_FIELDS, EnableImageTypes: LIST_IMAGES, ImageTypeLimit: 1 };
+        const [resume, next] = await Promise.all([
+            getJson('UserItems/Resume', { ...common, Limit: 16, MediaTypes: 'Video' }).catch(() => null),
+            getJson('Shows/NextUp', { ...common, Limit: 16, EnableResumable: false, EnableRewatching: false, DisableFirstEpisode: true }).catch(() => null)
+        ]);
+        const out = [];
+        const series = new Set();
+        (resume?.Items || []).forEach(item => {
+            out.push({ item, next: false });
+            if (item.SeriesId) series.add(item.SeriesId);
+        });
+        (next?.Items || []).forEach(item => {
+            if (item.SeriesId && series.has(item.SeriesId)) return;
+            series.add(item.SeriesId);
+            out.push({ item, next: true });
+        });
+        return out.slice(0, 20);
+    }
+
+    async function loadTop10(uid) {
+        const types = config.top10ItemTypes || 'Movie,Series';
+        const base = { userId: uid, Recursive: true, IncludeItemTypes: types, Fields: 'PrimaryImageAspectRatio', EnableImageTypes: 'Primary', ImageTypeLimit: 1 };
+        if (config.top10Source === 'played') {
+            const ids = await getJson('Nocturne/TopPlayed', { types }).catch(() => []);
+            if (!ids?.length) return [];
+            const res = await getJson(`Users/${uid}/Items`, { ...base, Ids: ids.join(',') });
+            const byId = new Map((res?.Items || []).map(i => [i.Id, i]));
+            return ids.map(id => byId.get(id)).filter(Boolean).slice(0, 10);
+        }
+        const q = config.top10Source === 'rating'
+            ? { SortBy: 'CommunityRating,SortName', SortOrder: 'Descending' }
+            : { SortBy: 'DateCreated,SortName', SortOrder: 'Descending' };
+        if (types.includes('Series') && config.top10Source !== 'rating') q.SortBy = 'DateLastContentAdded,DateCreated';
+        const res = await getJson(`Users/${uid}/Items`, { ...base, ...q, Limit: 10, HasPrimaryImage: true });
+        return res?.Items || [];
+    }
+
+    function bindRow(el) {
+        if (el.dataset.bound) return;
+        el.dataset.bound = '1';
+        el.addEventListener('click', e => {
+            const b = e.target.closest('.nt-row-btn');
+            if (!b) return;
+            const sc = b.closest('.nt-row').querySelector('.nt-row-scroller');
+            sc.scrollBy({ left: parseInt(b.dataset.dir, 10) * sc.clientWidth * 0.85, behavior: 'smooth' });
+        });
+    }
+
+    function rowsWanted() {
+        return (config.continueEnabled || config.top10Enabled) && !!userId() && isHomeTab() && navAllowedHere();
+    }
+
+    async function updateRows() {
+        const tab = document.querySelector('#indexPage #homeTab');
+        const want = !!tab && rowsWanted();
+        html.classList.toggle('nt-continue-on', want && !!config.continueEnabled);
+        if (!want) return;
+
+        const sections = tab.querySelector('.homeSectionsContainer');
+        let host = tab.querySelector(':scope > .nt-rows');
+        if (!host) {
+            host = document.createElement('div');
+            host.className = 'nt-rows';
+            tab.insertBefore(host, sections || null);
+            bindRow(host);
+            if (rows.data) renderRows(host, rows.data);
+        } else if (sections && host.nextElementSibling !== sections) {
+            tab.insertBefore(host, sections);
+        }
+
+        const uid = userId();
+        if (rows.user !== uid) { rows.user = uid; rows.stale = true; rows.data = null; host.innerHTML = ''; }
+        if (!rows.stale || rows.loading) return;
+        rows.stale = false;
+        rows.loading = Promise.all([
+            config.continueEnabled ? loadContinue(uid).catch(e => { console.warn('[Nocturne] continue failed', e); return []; }) : [],
+            config.top10Enabled ? loadTop10(uid).catch(e => { console.warn('[Nocturne] top 10 failed', e); return []; }) : []
+        ]).then(([cont, top]) => {
+            rows.data = { cont, top };
+            const h = document.querySelector('#indexPage #homeTab > .nt-rows');
+            if (h) renderRows(h, rows.data);
+        }).finally(() => { rows.loading = null; });
+    }
+
+    function renderRows(host, data) {
+        let out = '';
+        if (data.cont?.length) out += rowHtml('continue', esc(t('continueWatching')), data.cont.map(continueCardHtml).join(''));
+        if (data.top?.length) {
+            const sub = t(config.top10Source === 'rating' ? 'top10rating' : config.top10Source === 'played' ? 'top10played' : 'top10latest');
+            out += rowHtml('top10', `<span class="nt-top10-mark">${esc(t('top10'))}</span> ${esc(sub)}`, data.top.map(topCardHtml).join(''));
+        }
+        host.innerHTML = out;
     }
 
     /* ------------------------------------------------------------------ */
@@ -603,6 +968,163 @@
         banner.dataset.ntOwn = url;
         banner.style.backgroundImage = `url("${url}")`;
         banner.classList.add('nt-own-backdrop');
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Details page: labelled buttons, season tabs + episode list          */
+    /* ------------------------------------------------------------------ */
+
+    const details = { item: null, itemId: null, loading: null, eps: {} };
+
+    function seLabel(ep) {
+        return [ep.ParentIndexNumber != null ? `S${ep.ParentIndexNumber}` : '', ep.IndexNumber != null ? `${t('episode').charAt(0)}${ep.IndexNumber}` : '']
+            .filter(Boolean).join(' ');
+    }
+
+    async function loadDetailItem(id) {
+        if (details.itemId === id && details.item) return details.item;
+        if (details.itemId === id && details.loading) return details.loading;
+        details.itemId = id;
+        details.item = null;
+        details.loading = (async () => {
+            const uid = userId();
+            const item = await api().getItem(uid, id);
+            if (item?.Type === 'Series') {
+                const next = await getJson('Shows/NextUp', { userId: uid, seriesId: id, Limit: 1, EnableResumable: true, DisableFirstEpisode: false, Fields: 'PrimaryImageAspectRatio' }).catch(() => null);
+                item.ntNext = next?.Items?.[0] || null;
+            }
+            if (details.itemId === id) details.item = item;
+            return item;
+        })().catch(e => { console.warn('[Nocturne] details failed', e); return null; })
+            .finally(() => { details.loading = null; });
+        return details.loading;
+    }
+
+    function setButtonLabel(btn, text) {
+        if (!btn) return;
+        const content = btn.querySelector('.detailButton-content') || btn;
+        let l = content.querySelector('.nt-detail-label');
+        if (!l) {
+            l = document.createElement('span');
+            l.className = 'nt-detail-label';
+            content.appendChild(l);
+        }
+        if (l.textContent !== text) l.textContent = text;
+        btn.classList.add('nt-has-label');
+    }
+
+    function playLabel(item) {
+        if (item.Type === 'Series') {
+            const n = item.ntNext;
+            if (!n) return t('play');
+            return `${n.UserData?.PlaybackPositionTicks > 0 ? t('resume') : t('play')} · ${seLabel(n)}`;
+        }
+        return item.UserData?.PlaybackPositionTicks > 0 ? t('resume') : t('play');
+    }
+
+    function episodeRowHtml(ep) {
+        const img = wideImage(ep, 480);
+        const pct = ep.UserData?.PlayedPercentage || 0;
+        const played = !!ep.UserData?.Played;
+        const resume = ep.UserData?.PlaybackPositionTicks > 0;
+        const meta = [];
+        if (ep.RunTimeTicks) meta.push(resume ? remainingText(ep) : formatRuntime(ep.RunTimeTicks));
+        if (ep.PremiereDate) {
+            try { meta.push(new Date(ep.PremiereDate).toLocaleDateString(lang() === 'de' ? 'de-DE' : undefined, { day: 'numeric', month: 'short', year: 'numeric' })); } catch { /* ignore */ }
+        }
+        return `
+        <div class="nt-ep${played ? ' is-played' : ''}">
+            <button type="button" class="nt-ep-thumb itemAction" ${playAttrs(ep, resume ? 'resume' : 'play')} aria-label="${esc(ep.Name)}">
+                <span class="nt-card-img"${img ? ` style="background-image:url('${esc(img)}')"` : ''}></span>
+                <span class="nt-card-play">${ic('play')}</span>
+                ${pct > 0 && !played ? `<span class="nt-progress"><span style="width:${pct.toFixed(1)}%"></span></span>` : ''}
+                ${played ? `<span class="nt-ep-check" title="${esc(t('watched'))}">${ic('check')}</span>` : ''}
+            </button>
+            <div class="nt-ep-body">
+                <a class="nt-ep-title" href="${detailsHref(ep.Id, ep.ServerId)}">${ep.IndexNumber != null ? `<span class="nt-ep-num">${esc(ep.IndexNumber)}.</span> ` : ''}${esc(ep.Name)}</a>
+                <div class="nt-ep-meta">${meta.map(esc).join('<span class="nt-dot" aria-hidden="true"></span>')}</div>
+                ${ep.Overview ? `<p class="nt-ep-overview">${esc(ep.Overview)}</p>` : ''}
+            </div>
+        </div>`;
+    }
+
+    async function renderSeason(section, seriesId, seasonId) {
+        section.querySelectorAll('.nt-season-tab').forEach(b => b.classList.toggle('is-active', b.dataset.season === seasonId));
+        const list = section.querySelector('.nt-ep-list');
+        const key = seriesId + ':' + seasonId;
+        section.dataset.season = seasonId;
+        let eps = details.eps[key];
+        if (!eps) {
+            list.classList.add('is-loading');
+            const res = await getJson(`Shows/${seriesId}/Episodes`, {
+                userId: userId(), seasonId, Fields: 'Overview,PrimaryImageAspectRatio',
+                EnableImageTypes: 'Primary,Thumb,Backdrop', ImageTypeLimit: 1
+            }).catch(() => null);
+            eps = details.eps[key] = res?.Items || [];
+        }
+        if (section.dataset.season !== seasonId) return;
+        list.classList.remove('is-loading');
+        list.innerHTML = eps.map(episodeRowHtml).join('');
+    }
+
+    async function ensureEpisodes(page, item) {
+        if (item.Type !== 'Series') { page.querySelector('.nt-episodes')?.remove(); return; }
+        let section = page.querySelector('.nt-episodes');
+        if (section && section.dataset.series === item.Id) return;
+        section?.remove();
+        const anchor = page.querySelector('#childrenCollapsible');
+        if (!anchor) return;
+        section = document.createElement('section');
+        section.className = 'nt-episodes verticalSection detailVerticalSection';
+        section.dataset.series = item.Id;
+        anchor.parentNode.insertBefore(section, anchor);
+
+        const seasons = (await getJson(`Shows/${item.Id}/Seasons`, { userId: userId(), Fields: 'PrimaryImageAspectRatio' }).catch(() => null))?.Items || [];
+        if (!seasons.length || section.dataset.series !== item.Id) { section.remove(); return; }
+        const current = item.ntNext?.SeasonId && seasons.some(x => x.Id === item.ntNext.SeasonId)
+            ? item.ntNext.SeasonId
+            : (seasons.find(x => !x.UserData?.Played) || seasons[0]).Id;
+        section.innerHTML = `
+            <div class="nt-season-tabs" role="tablist">
+                ${seasons.map(x => `<button type="button" role="tab" class="nt-season-tab" data-season="${esc(x.Id)}">${esc(x.IndexNumber === 0 ? t('specials') : x.Name)}</button>`).join('')}
+            </div>
+            <div class="nt-ep-list" is="emby-itemscontainer"></div>`;
+        section.querySelector('.nt-season-tabs').addEventListener('click', e => {
+            const b = e.target.closest('.nt-season-tab');
+            if (b) renderSeason(section, item.Id, b.dataset.season);
+        });
+        page.classList.add('nt-has-episodes');
+        await renderSeason(section, item.Id, current);
+        section.querySelector('.nt-season-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+
+    async function updateDetails() {
+        html.classList.toggle('nt-details-on', !!config.detailsEnabled);
+        if (!config.detailsEnabled || routePath() !== '/details') return;
+        const page = document.querySelector('.itemDetailPage:not(.hide)');
+        const id = routeParams().get('id');
+        if (!page || !id || !userId()) return;
+        const item = await loadDetailItem(id);
+        if (!item || routeParams().get('id') !== id) return;
+        page.dataset.ntType = item.Type;
+        const info = page.querySelector('.detailRibbon .infoWrapper');
+        const logo = logoFor(item);
+        let logoEl = info?.querySelector('.nt-detail-logo');
+        if (info && logo) {
+            const src = imageUrl(logo.id, 'Logo', { maxWidth: 800, quality: 90, tag: logo.tag });
+            if (!logoEl) {
+                logoEl = document.createElement('img');
+                logoEl.className = 'nt-detail-logo';
+                logoEl.alt = '';
+                info.insertBefore(logoEl, info.firstChild);
+            }
+            if (logoEl.getAttribute('src') !== src) logoEl.src = src;
+        } else {
+            logoEl?.remove();
+        }
+        setButtonLabel(page.querySelector('.mainDetailButtons .btnPlay'), playLabel(item));
+        setButtonLabel(page.querySelector('.mainDetailButtons .btnPlayTrailer'), t('trailer'));
+        ensureEpisodes(page, item);
     }
 
     /* ------------------------------------------------------------------ */
@@ -659,6 +1181,76 @@
             .finally(() => { osd.loading = null; });
     }
 
+    /* ------------------------------------------------------------------ */
+    /* Login page: rotating backdrops from the library                      */
+    /* ------------------------------------------------------------------ */
+
+    const LOGIN_INTERVAL = 8000;
+    const login = { items: null, loading: null, el: null, index: 0, timer: null };
+
+    function loginBackdropUrl(entry) {
+        return api().getUrl(`Items/${entry.Id}/Images/Backdrop/0`, { tag: entry.Tag, maxWidth: 1920, quality: 80 });
+    }
+
+    function showLoginSlide(i) {
+        const el = login.el;
+        if (!el || !login.items?.length) return;
+        login.index = (i + login.items.length) % login.items.length;
+        const url = loginBackdropUrl(login.items[login.index]);
+        const img = new Image();
+        img.onload = () => {
+            if (login.el !== el) return;
+            const slide = document.createElement('div');
+            slide.className = 'nt-login-slide';
+            slide.style.backgroundImage = `url("${url}")`;
+            el.appendChild(slide);
+            requestAnimationFrame(() => requestAnimationFrame(() => slide.classList.add('is-active')));
+            const old = [...el.querySelectorAll('.nt-login-slide')].slice(0, -1);
+            setTimeout(() => old.forEach(o => o.remove()), 2000);
+            // preload the next one
+            const next = login.items[(login.index + 1) % login.items.length];
+            if (next) new Image().src = loginBackdropUrl(next);
+        };
+        img.src = url;
+    }
+
+    function stopLogin() {
+        clearInterval(login.timer);
+        login.timer = null;
+        login.el?.remove();
+        login.el = null;
+        html.classList.remove('nt-login-bg-on');
+    }
+
+    function updateLogin() {
+        const onLogin = /^\/(login|selectserver)/i.test(routePath());
+        html.classList.toggle('nt-login', onLogin);
+        if (!onLogin || !config.loginBackdrops || !api()) { stopLogin(); return; }
+        if (login.el && document.contains(login.el)) return;
+        if (login.items === null) {
+            if (!login.loading) {
+                login.loading = fetch(api().getUrl('Nocturne/LoginBackdrops'), { cache: 'no-store' })
+                    .then(r => (r.ok ? r.json() : []))
+                    .then(list => { login.items = Array.isArray(list) ? list : []; })
+                    .catch(() => { login.items = []; })
+                    .finally(() => { login.loading = null; schedule(); });
+            }
+            return;
+        }
+        if (!login.items.length) return;
+        const el = document.createElement('div');
+        el.id = 'nt-login-bg';
+        el.setAttribute('aria-hidden', 'true');
+        document.body.prepend(el);
+        login.el = el;
+        html.classList.add('nt-login-bg-on');
+        showLoginSlide(Math.floor(Math.random() * login.items.length));
+        clearInterval(login.timer);
+        login.timer = setInterval(() => {
+            if (!document.hidden) showLoginSlide(login.index + 1);
+        }, LOGIN_INTERVAL);
+    }
+
     function schedule() {
         if (scheduled) return;
         scheduled = true;
@@ -666,8 +1258,11 @@
             scheduled = false;
             updateNav();
             updateHero();
+            updateRows();
             updateOsd();
             syncDetailBackdrop();
+            updateDetails();
+            updateLogin();
         });
     }
 
@@ -685,8 +1280,16 @@
     async function start() {
         await loadConfig();
         window.addEventListener('hashchange', schedule);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) stopTrailer(); else if (hero.el && document.contains(hero.el)) scheduleTrailer(); });
         window.addEventListener('resize', () => { schedule(); bleedHero(); });
-        document.addEventListener('viewshow', schedule, true);
+        document.addEventListener('viewshow', e => {
+            if (e.target?.id === 'indexPage') rows.stale = true;
+            if (e.target?.classList?.contains('itemDetailPage')) {
+                details.itemId = null; details.item = null; details.eps = {};
+                e.target.querySelector('.nt-episodes')?.remove();
+            }
+            schedule();
+        }, true);
         new MutationObserver(() => { checkUser(); schedule(); })
             .observe(document.body, { childList: true, subtree: true });
         checkUser();

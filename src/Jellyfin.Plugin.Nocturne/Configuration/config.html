@@ -97,6 +97,76 @@
                     </label>
                 </div>
 
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="HeroTrailers" />
+                        <span>Trailer im Hero abspielen</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Nach ein paar Sekunden startet der Trailer stumm statt des Standbilds (nur am Computer). Mit dem Lautsprecher-Knopf kannst du den Ton einschalten.</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="HeroYouTubeTrailers" />
+                        <span>YouTube-Trailer verwenden, wenn kein eigener Trailer vorhanden ist</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Eigene Trailer (z. B. „Film-trailer.mkv“ neben dem Film) haben immer Vorrang.</div>
+                </div>
+
+                <h3 class="sectionTitle sectionTitle-cards" style="margin-top:2em">Zeilen auf der Startseite</h3>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="ContinueEnabled" />
+                        <span>„Weiterschauen“ im Querformat</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Mit Fortschrittsbalken, Folgentitel und Restzeit. Enthält auch die nächsten Folgen deiner Serien und ersetzt Jellyfins Zeilen „Weiterschauen“ und „Als Nächstes“.</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="Top10Enabled" />
+                        <span>Top-10-Zeile</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Große Ziffern neben den Postern.</div>
+                </div>
+
+                <div class="selectContainer">
+                    <label class="selectLabel" for="Top10Source">Top 10 nach</label>
+                    <select is="emby-select" id="Top10Source">
+                        <option value="latest">Neu hinzugefügt</option>
+                        <option value="rating">Bewertung</option>
+                        <option value="played">Am meisten geschaut (alle Benutzer)</option>
+                    </select>
+                </div>
+
+                <div class="selectContainer">
+                    <label class="selectLabel" for="Top10ItemTypes">Top 10: Typen</label>
+                    <select is="emby-select" id="Top10ItemTypes">
+                        <option value="Movie,Series">Filme und Serien</option>
+                        <option value="Movie">Nur Filme</option>
+                        <option value="Series">Nur Serien</option>
+                    </select>
+                </div>
+
+                <h3 class="sectionTitle sectionTitle-cards" style="margin-top:2em">Detailseite &amp; Anmeldung</h3>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="DetailsEnabled" />
+                        <span>Neue Detailseite</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Großes Hintergrundbild mit Logo, große Knöpfe „Abspielen“ und „Trailer“, bei Serien Staffel-Tabs mit Folgenliste.</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="LoginBackdrops" />
+                        <span>Hintergrundbilder auf der Anmeldeseite</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Zeigt wechselnde Hintergrundbilder aus deiner Bibliothek. Achtung: Die sind dann auch für Leute sichtbar, die nicht angemeldet sind.</div>
+                </div>
+
                 <div style="margin-top:2em">
                     <button is="emby-button" type="submit" class="raised button-submit block emby-button">
                         <span>Speichern</span>
@@ -110,8 +180,9 @@
         (function () {
             const pluginId = '09a337a9-3962-401b-af8f-0d485b1146e7';
             const page = document.querySelector('#nocturneConfigPage');
-            const checks = ['Enabled', 'NavEnabled', 'HideMyMedia', 'HeroEnabled', 'HeroHideWatched'];
-            const values = ['AccentColor', 'HeroSource', 'HeroCollectionName', 'HeroItemTypes', 'HeroMaxItems', 'HeroInterval'];
+            const checks = ['Enabled', 'NavEnabled', 'HideMyMedia', 'HeroEnabled', 'HeroHideWatched', 'HeroTrailers', 'HeroYouTubeTrailers',
+                'ContinueEnabled', 'Top10Enabled', 'DetailsEnabled', 'LoginBackdrops'];
+            const values = ['AccentColor', 'HeroSource', 'HeroCollectionName', 'HeroItemTypes', 'HeroMaxItems', 'HeroInterval', 'Top10Source', 'Top10ItemTypes'];
 
             function toggleCollection() {
                 page.querySelector('#collectionContainer').style.display =

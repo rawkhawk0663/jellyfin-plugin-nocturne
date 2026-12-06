@@ -3,9 +3,14 @@
 Nocturne macht aus der Jellyfin-Weboberfläche einen dunklen, filmischen Streaming-Look:
 
 - **Hero-Bereich** auf der Startseite: großes Hintergrundbild, links weich verschwommen, mit Titel-Logo, Infos, „Abspielen“ und „Mehr Infos“. Wechselt automatisch, mit Fortschrittsanzeige in den Punkten. Am Handy wischen, am PC mit den Punkten oder den Pfeiltasten wechseln.
+- **Trailer im Hero**: nach ein paar Sekunden läuft der Trailer stumm anstelle des Standbilds (eigene Trailer-Dateien oder YouTube), mit Lautsprecher-Knopf.
+- **Weiterschauen im Querformat** mit Fortschrittsbalken, Folgentitel und Restzeit – inklusive der nächsten Folgen deiner Serien.
+- **Top-10-Zeile** mit großen Ziffern (neu hinzugefügt, nach Bewertung oder am meisten geschaut).
+- **Neue Detailseite**: großes Hintergrundbild mit Logo, große Knöpfe „Abspielen“ / „Fortsetzen · S1 F2“ und „Trailer“, bei Serien Staffel-Tabs mit Folgenliste samt Vorschaubildern.
+- **Anmeldeseite** mit wechselnden Hintergrundbildern aus deiner Bibliothek und Glas-Karte.
 - **Navigationsleiste**: am PC eine schmale Icon-Leiste links, die beim Drüberfahren ausklappt. Am Handy eine Leiste unten (Startseite, Suche, Bibliotheken, Mehr).
 - **Eigene Icons**: ein durchgehendes Icon-Set (167 Icons), das Jellyfins Standard-Icons überall ersetzt – auch im Player und im Dashboard.
-- **Player**: Titel-Logo unten links, Fortschrittsbalken in der Akzentfarbe, großer Play-Knopf, Menüs im Glas-Look.
+- **Player**: Titel-Logo unten links, Fortschrittsbalken in der Akzentfarbe, großer Play-Knopf, Menüs im Glas-Look, passender „Intro überspringen“-Knopf.
 - **Neuer Look überall**: eigene Schriften (Outfit, Inter), dunkle Farben mit Akzentfarbe, abgerundete Karten mit Hover-Effekt, Detailseiten mit Hintergrundbild, das sanft in die Seite übergeht.
 - **Einstellungen im Dashboard** (Dashboard → Plugins → Nocturne Theme).
 
@@ -52,6 +57,11 @@ Dashboard → Plugins → Nocturne Theme:
 - Theme an/aus, Akzentfarbe
 - Navigationsleiste an/aus, „Meine Medien“-Zeile ausblenden
 - Hero: an/aus, Quelle (zufällig, zuletzt hinzugefügt, Favoriten, eine bestimmte Sammlung), Filme und/oder Serien, Anzahl, Sekunden pro Titel, Gesehenes weglassen
+- Hero-Trailer an/aus, YouTube-Trailer als Ersatz an/aus (eigene Trailer wie `Film-trailer.mkv` haben Vorrang; Trailer laufen nur am PC)
+- „Weiterschauen“ im Querformat an/aus (ersetzt Jellyfins Zeilen „Weiterschauen“ und „Als Nächstes“)
+- Top 10: an/aus, sortiert nach neu hinzugefügt, Bewertung oder „am meisten geschaut“ (zählt die Wiedergaben **aller** Benutzer zusammen; jeder sieht trotzdem nur, worauf er Zugriff hat), Filme und/oder Serien
+- Neue Detailseite an/aus
+- Hintergrundbilder auf der Anmeldeseite an/aus. Achtung: Diese Bilder (nur Hintergründe, keine Titel) sind auch für Leute sichtbar, die nicht angemeldet sind.
 
 Tipp: Lege eine Sammlung „Startseite“ an und wähle sie als Quelle, dann bestimmst du selbst, was oben läuft.
 

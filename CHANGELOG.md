@@ -3,6 +3,16 @@
 Neue Version: Abschnitt oben ergänzen, Nummer in `VERSION` erhöhen, nach `main` pushen.
 Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `manifest.json` ein.
 
+## 1.2.0.0
+
+- „Weiterschauen“ im Querformat: mit Fortschrittsbalken, Folgentitel und Restzeit, enthält auch die nächsten Folgen deiner Serien.
+- Neue Top-10-Zeile mit großen Ziffern (neu hinzugefügt, nach Bewertung oder am meisten geschaut).
+- Trailer im Hero: startet nach ein paar Sekunden stumm statt des Standbilds, mit Lautsprecher-Knopf. Eigene Trailer-Dateien haben Vorrang, sonst YouTube.
+- Neue Detailseite: großes Hintergrundbild mit Logo, große Knöpfe „Abspielen“/„Fortsetzen“ und „Trailer“, Staffel-Tabs mit Folgenliste und Vorschaubildern.
+- Anmeldeseite mit wechselnden Hintergrundbildern aus der Bibliothek und Glas-Karte.
+- „Intro überspringen“-Knopf im Stil des Players.
+- Neue Einstellungen für alle Funktionen im Dashboard.
+
 ## 1.1.0.0
 
 - Eigenes Icon-Set „Nocturne“ (167 Icons) ersetzt Jellyfins Material-Icons überall: Startseite, Menüs, Detailseiten, Dashboard und im Player.
