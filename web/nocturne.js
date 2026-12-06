@@ -28,6 +28,8 @@
         top10ItemTypes: 'Movie,Series',
         detailsEnabled: true,
         loginBackdrops: true,
+        heroTrailersMobile: false,
+        sleepTimerEnabled: true,
         navEnabled: true,
         hideMyMedia: true,
         accentColor: ''
@@ -47,7 +49,9 @@
             left: 'noch', top10: 'Top 10', top10latest: 'Neu bei uns', top10rating: 'Am besten bewertet',
             top10played: 'Am meisten geschaut', prev: 'Zurück', next: 'Weiter', trailer: 'Trailer',
             sound: 'Ton an/aus', episodes: 'Folgen', specials: 'Specials', playEp: 'abspielen', resumeEp: 'Fortsetzen',
-            watched: 'Gesehen'
+            watched: 'Gesehen',
+            sleep: 'Sleep-Timer', sleepOff: 'Aus', sleepEp: 'Ende der Folge', sleepMin: 'Minuten',
+            sleepDone: 'Sleep-Timer: Wiedergabe angehalten', sleepSet: 'Sleep-Timer aktiv'
         },
         en: {
             search: 'Search', home: 'Home', favorites: 'Favorites', more: 'More',
@@ -58,7 +62,9 @@
             left: 'left', top10: 'Top 10', top10latest: 'New here', top10rating: 'Top rated',
             top10played: 'Most watched', prev: 'Previous', next: 'Next', trailer: 'Trailer',
             sound: 'Sound on/off', episodes: 'Episodes', specials: 'Specials', playEp: 'play', resumeEp: 'Resume',
-            watched: 'Watched'
+            watched: 'Watched',
+            sleep: 'Sleep timer', sleepOff: 'Off', sleepEp: 'End of episode', sleepMin: 'minutes',
+            sleepDone: 'Sleep timer: playback paused', sleepSet: 'Sleep timer on'
         }
     };
 
@@ -569,7 +575,7 @@
     const TRAILER_MAX = 75000;
 
     function trailersAllowed() {
-        return config.heroTrailers && isWide() && !document.hidden && hero.visible !== false
+        return config.heroTrailers && (isWide() || config.heroTrailersMobile) && !document.hidden && hero.visible !== false
             && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
             && !(navigator.connection && navigator.connection.saveData);
     }
@@ -1095,7 +1101,9 @@
         });
         page.classList.add('nt-has-episodes');
         await renderSeason(section, item.Id, current);
-        section.querySelector('.nt-season-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+        const activeTab = section.querySelector('.nt-season-tab.is-active');
+        const tabs = activeTab?.parentElement;
+        if (activeTab && tabs) tabs.scrollLeft = activeTab.offsetLeft - (tabs.clientWidth - activeTab.offsetWidth) / 2;
     }
 
     async function updateDetails() {
@@ -1121,6 +1129,35 @@
             if (logoEl.getAttribute('src') !== src) logoEl.src = src;
         } else {
             logoEl?.remove();
+        }
+        if (info) {
+            // Tagline + overview in the hero, like on the home page
+            let ov = info.querySelector('.nt-detail-overview');
+            if (!ov) {
+                ov = document.createElement('div');
+                ov.className = 'nt-detail-overview';
+                info.appendChild(ov);
+            }
+            if (ov.dataset.id !== item.Id) {
+                ov.dataset.id = item.Id;
+                ov.textContent = '';
+                const tagline = item.Taglines?.[0];
+                const text = new DOMParser().parseFromString(item.Overview || '', 'text/html').body.textContent.trim();
+                if (tagline) {
+                    const p = document.createElement('p');
+                    p.className = 'nt-detail-tagline';
+                    p.textContent = tagline;
+                    ov.appendChild(p);
+                }
+                if (text) {
+                    const p = document.createElement('p');
+                    p.className = 'nt-hero-overview nt-detail-text';
+                    p.textContent = text;
+                    p.title = text;
+                    p.addEventListener('click', () => p.classList.toggle('is-open'));
+                    ov.appendChild(p);
+                }
+            }
         }
         setButtonLabel(page.querySelector('.mainDetailButtons .btnPlay'), playLabel(item));
         setButtonLabel(page.querySelector('.mainDetailButtons .btnPlayTrailer'), t('trailer'));
@@ -1251,6 +1288,186 @@
         }, LOGIN_INTERVAL);
     }
 
+    /* ------------------------------------------------------------------ */
+    /* Sleep timer (per device, lives as long as the page)                 */
+    /* ------------------------------------------------------------------ */
+
+    const SLEEP_FADE = 20; // seconds of fading the volume before pausing
+    const SLEEP_STEPS = [15, 30, 45, 60, 90];
+    const sleep = { mode: null, endAt: 0, itemId: null, stopAt: null, timer: null, fading: null, menu: null };
+
+    function sleepVideo() {
+        return document.querySelector('video.htmlvideoplayer') || document.querySelector('.videoPlayerContainer video');
+    }
+
+    function sleepRemaining() {
+        if (sleep.mode === 'time') return Math.max(0, (sleep.endAt - Date.now()) / 1000);
+        if (sleep.mode === 'episode') {
+            const v = sleepVideo();
+            if (!v || !isFinite(v.duration)) return null;
+            const end = sleep.stopAt && sleep.stopAt < v.duration ? sleep.stopAt : v.duration;
+            return Math.max(0, end - v.currentTime);
+        }
+        return null;
+    }
+
+    function fmtClock(sec) {
+        sec = Math.ceil(sec);
+        const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+        return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`;
+    }
+
+    function setSleep(mode, minutes) {
+        restoreSleepVolume();
+        clearInterval(sleep.timer);
+        sleep.mode = mode;
+        sleep.endAt = mode === 'time' ? Date.now() + minutes * 60000 : 0;
+        sleep.itemId = playingItemId();
+        sleep.stopAt = null;
+        if (mode === 'episode' && sleep.itemId) {
+            // Stop when the credits start, if the server knows where they are.
+            getJson(`MediaSegments/${sleep.itemId}`, { includeSegmentTypes: 'Outro' })
+                .then(r => {
+                    const o = (r?.Items || []).find(x => x.Type === 'Outro');
+                    if (o && sleep.mode === 'episode') sleep.stopAt = o.StartTicks / 1e7;
+                })
+                .catch(() => { /* no segments: stop at the very end */ });
+        }
+        if (mode) sleep.timer = setInterval(tickSleep, 500);
+        closeSleepMenu();
+        updateSleepButton();
+    }
+
+    function restoreSleepVolume() {
+        if (sleep.fading && sleep.fading.el) {
+            try { sleep.fading.el.volume = sleep.fading.volume; } catch { /* ignore */ }
+        }
+        sleep.fading = null;
+    }
+
+    function tickSleep() {
+        const v = sleepVideo();
+        if (!sleep.mode) return;
+        if (!v) { if (!/^\/video/.test(routePath())) setSleep(null); return; }
+        // "End of episode": the next episode already started (autoplay) → stop right away.
+        if (sleep.mode === 'episode' && sleep.itemId && playingItemId() && playingItemId() !== sleep.itemId) {
+            fireSleep(v);
+            return;
+        }
+        if (sleep.mode === 'episode') document.querySelector('.upNextContainer:not(.hide) .btnHide')?.click();
+        const left = sleepRemaining();
+        if (left === null) return;
+        if (left <= SLEEP_FADE && !v.paused) {
+            if (!sleep.fading || sleep.fading.el !== v) sleep.fading = { el: v, volume: v.volume };
+            v.volume = Math.max(0, sleep.fading.volume * (left / SLEEP_FADE));
+        }
+        if (left <= (sleep.mode === 'episode' ? 1.5 : 0.4)) fireSleep(v);
+        updateSleepButton();
+    }
+
+    // After the timer fired, keep the next episode from starting (Jellyfin's "Up next" countdown).
+    function guardSleep(itemId) {
+        const until = Date.now() + 30000;
+        const iv = setInterval(() => {
+            if (Date.now() > until || sleep.mode) { clearInterval(iv); return; }
+            document.querySelector('.upNextContainer:not(.hide) .btnHide')?.click();
+            const v = sleepVideo();
+            const now = playingItemId();
+            if (v && now && now !== itemId && !v.paused) { v.pause(); clearInterval(iv); }
+        }, 400);
+    }
+
+    function fireSleep(v) {
+        try { v.pause(); } catch { /* ignore */ }
+        guardSleep(playingItemId());
+        setTimeout(restoreSleepVolume, 300);
+        clearInterval(sleep.timer);
+        sleep.mode = null;
+        updateSleepButton();
+        showSleepToast(t('sleepDone'));
+    }
+
+    function showSleepToast(text) {
+        document.querySelector('.nt-sleep-toast')?.remove();
+        const el = document.createElement('div');
+        el.className = 'nt-sleep-toast';
+        el.innerHTML = `${ic('moon')}<span>${esc(text)}</span>`;
+        document.body.appendChild(el);
+        setTimeout(() => el.classList.add('is-out'), 4500);
+        setTimeout(() => el.remove(), 5200);
+    }
+
+    function updateSleepButton() {
+        const btn = document.querySelector('.btnNtSleep');
+        if (!btn) return;
+        const left = sleepRemaining();
+        btn.classList.toggle('is-active', !!sleep.mode);
+        const badge = btn.querySelector('.nt-sleep-badge');
+        const text = !sleep.mode ? '' : sleep.mode === 'episode' && left === null ? '' : fmtClock(left);
+        if (badge.textContent !== text) badge.textContent = text;
+        btn.title = sleep.mode ? `${t('sleep')} · ${sleep.mode === 'episode' ? t('sleepEp') : text}` : t('sleep');
+    }
+
+    function closeSleepMenu() {
+        sleep.menu?.remove();
+        sleep.menu = null;
+        document.removeEventListener('pointerdown', onSleepOutside, true);
+    }
+
+    function onSleepOutside(e) {
+        if (!sleep.menu?.contains(e.target) && !e.target.closest?.('.btnNtSleep')) closeSleepMenu();
+    }
+
+    function openSleepMenu(btn) {
+        if (sleep.menu) { closeSleepMenu(); return; }
+        const opts = [
+            ...SLEEP_STEPS.map(m => ({ label: `${m} ${t('sleepMin')}`, mode: 'time', m, on: false })),
+            { label: t('sleepEp'), mode: 'episode', on: sleep.mode === 'episode' },
+            { label: t('sleepOff'), mode: null, on: !sleep.mode }
+        ];
+        const menu = document.createElement('div');
+        menu.className = 'nt-sleep-menu';
+        menu.setAttribute('role', 'menu');
+        menu.innerHTML = `<div class="nt-sleep-title">${ic('moon')}<span>${esc(t('sleep'))}</span>`
+            + (sleep.mode === 'time' ? `<span class="nt-sleep-left">${fmtClock(sleepRemaining())}</span>` : '') + '</div>'
+            + opts.map((o, i) => `<button type="button" role="menuitemradio" aria-checked="${o.on}" class="nt-sleep-opt${o.on ? ' is-on' : ''}" data-i="${i}">`
+                + `<span>${esc(o.label)}</span>${o.on ? ic('check') : ''}</button>`).join('');
+        menu.addEventListener('click', e => {
+            const b = e.target.closest('.nt-sleep-opt');
+            if (!b) return;
+            const o = opts[+b.dataset.i];
+            setSleep(o.mode, o.m);
+            if (o.mode) showSleepToast(`${t('sleepSet')} · ${o.label}`);
+        });
+        document.body.appendChild(menu);
+        const r = btn.getBoundingClientRect();
+        const w = menu.offsetWidth;
+        menu.style.left = `${Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2))}px`;
+        menu.style.bottom = `${window.innerHeight - r.top + 10}px`;
+        sleep.menu = menu;
+        setTimeout(() => document.addEventListener('pointerdown', onSleepOutside, true));
+        menu.querySelector('.nt-sleep-opt')?.focus({ preventScroll: true });
+    }
+
+    function updateSleep() {
+        const page = document.querySelector('#videoOsdPage:not(.hide)');
+        if (!config.sleepTimerEnabled || !page) {
+            if (!page) closeSleepMenu();
+            return;
+        }
+        const buttons = page.querySelector('.videoOsdBottom .buttons');
+        if (!buttons || buttons.querySelector('.btnNtSleep')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btnNtSleep autoSize paper-icon-button-light';
+        btn.setAttribute('aria-label', t('sleep'));
+        btn.innerHTML = `<span class="xlargePaperIconButton nt-i" style="--nt-i: var(--nti-moon)" aria-hidden="true"></span><span class="nt-sleep-badge"></span>`;
+        btn.addEventListener('click', e => { e.stopPropagation(); openSleepMenu(btn); });
+        const anchor = buttons.querySelector('.btnVideoOsdSettings') || buttons.querySelector('.volumeButtons');
+        if (anchor) anchor.before(btn); else buttons.appendChild(btn);
+        updateSleepButton();
+    }
+
     function schedule() {
         if (scheduled) return;
         scheduled = true;
@@ -1263,6 +1480,7 @@
             syncDetailBackdrop();
             updateDetails();
             updateLogin();
+            updateSleep();
         });
     }
 

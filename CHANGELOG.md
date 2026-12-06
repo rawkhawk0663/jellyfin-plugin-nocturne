@@ -3,6 +3,15 @@
 Neue Version: Abschnitt oben ergänzen, Nummer in `VERSION` erhöhen, nach `main` pushen.
 Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `manifest.json` ein.
 
+## 1.3.0.0
+
+- Neue Detailseite: Hintergrundbild über den ganzen ersten Bildschirm mit Logo, Infos, Inhaltsangabe und Knöpfen im selben Stil wie der Hero der Startseite. Darunter Karten für Details (Regie, Studios, Genres …) und Video/Ton/Untertitel, Links als Chips, Besetzung mit runden Bildern.
+- Sleep-Timer im Player (Mond-Knopf): 15–90 Minuten oder „Ende der Folge“ (stoppt beim Abspann, wenn bekannt). Blendet den Ton sanft aus und verhindert, dass die nächste Folge startet. Ersetzt das Plugin Jellysleep.
+- Intro, Rückblick, Abspann und Vorschau überspringen mit Zeitmarken von TheIntroDB (theintrodb.org) – direkt im Plugin, als Jellyfin-Media-Segments.
+- Trailer im Hero auf Wunsch auch am Handy (Einstellung, standardmäßig aus).
+- „Nächste Folge“-Karte und Lautstärke-Anzeige im Player im Glas-Look.
+- Behoben: Serienseiten sprangen beim Öffnen nach unten.
+
 ## 1.2.0.0
 
 - „Weiterschauen“ im Querformat: mit Fortschrittsbalken, Folgentitel und Restzeit, enthält auch die nächsten Folgen deiner Serien.

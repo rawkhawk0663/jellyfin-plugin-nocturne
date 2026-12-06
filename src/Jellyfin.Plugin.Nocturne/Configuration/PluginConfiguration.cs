@@ -58,6 +58,30 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether the "My Media" row is hidden (the libraries are in the navigation).</summary>
     public bool HideMyMedia { get; set; } = true;
 
+    /// <summary>Gets or sets a value indicating whether hero trailers also play on phones and small screens.</summary>
+    public bool HeroTrailersMobile { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the sleep timer button is shown in the player.</summary>
+    public bool SleepTimerEnabled { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether intro/credits markers are fetched from theintrodb.org.</summary>
+    public bool IntroDbEnabled { get; set; } = true;
+
+    /// <summary>Gets or sets an optional TheIntroDB API key (higher rate limits).</summary>
+    public string IntroDbApiKey { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets a value indicating whether intro segments are imported.</summary>
+    public bool IntroDbIntro { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether recap segments are imported.</summary>
+    public bool IntroDbRecap { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether credits segments are imported.</summary>
+    public bool IntroDbCredits { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether preview segments are imported.</summary>
+    public bool IntroDbPreview { get; set; } = true;
+
     /// <summary>Gets or sets the accent color (#rrggbb).</summary>
     public string AccentColor { get; set; } = "#8d7dff";
 }

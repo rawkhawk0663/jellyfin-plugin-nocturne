@@ -113,6 +113,14 @@
                     <div class="fieldDescription checkboxFieldDescription">Eigene Trailer (z. B. „Film-trailer.mkv“ neben dem Film) haben immer Vorrang.</div>
                 </div>
 
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="HeroTrailersMobile" />
+                        <span>Trailer auch am Handy abspielen</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Verbraucht mobile Daten und Akku. Ist am Handy der Datensparmodus an, laufen trotzdem keine Trailer.</div>
+                </div>
+
                 <h3 class="sectionTitle sectionTitle-cards" style="margin-top:2em">Zeilen auf der Startseite</h3>
 
                 <div class="checkboxContainer checkboxContainer-withDescription">
@@ -167,6 +175,40 @@
                     <div class="fieldDescription checkboxFieldDescription">Zeigt wechselnde Hintergrundbilder aus deiner Bibliothek. Achtung: Die sind dann auch für Leute sichtbar, die nicht angemeldet sind.</div>
                 </div>
 
+                <h3 class="sectionTitle sectionTitle-cards" style="margin-top:2em">Player</h3>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="SleepTimerEnabled" />
+                        <span>Sleep-Timer</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Mond-Knopf im Player: Wiedergabe nach 15–90 Minuten oder am Ende der Folge leise ausblenden und pausieren. Ersetzt das Plugin Jellysleep.</div>
+                </div>
+
+                <h3 class="sectionTitle sectionTitle-cards" style="margin-top:2em">Intro &amp; Abspann überspringen (TheIntroDB)</h3>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="IntroDbEnabled" />
+                        <span>Zeitmarken von theintrodb.org holen</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">
+                        Fragt für Filme und Folgen die Community-Datenbank TheIntroDB nach Intro, Rückblick, Abspann und Vorschau. Gesendet werden nur IDs (TVDB/TMDB/IMDb), Staffel, Folge und Laufzeit.
+                        Die Marken werden beim Bibliotheksscan bzw. mit der geplanten Aufgabe <b>„Media Segment Scan“</b> geholt – nicht beim Abspielen. Nach dem Einschalten diese Aufgabe einmal starten.
+                        Am besten TVDB-Metadaten für Serien verwenden.
+                    </div>
+                </div>
+
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="IntroDbIntro" /><span>Intro</span></label></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="IntroDbRecap" /><span>Rückblick („Was bisher geschah“)</span></label></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="IntroDbCredits" /><span>Abspann</span></label></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="IntroDbPreview" /><span>Vorschau auf die nächste Folge</span></label></div>
+
+                <div class="inputContainer">
+                    <input is="emby-input" type="password" id="IntroDbApiKey" label="API-Schlüssel (optional)" autocomplete="off" />
+                    <div class="fieldDescription">Ohne Schlüssel sind es 5.000 Abfragen pro Tag – für große Bibliotheken kann der erste Scan dann mehrere Tage dauern. Einen kostenlosen Schlüssel gibt es auf theintrodb.org.</div>
+                </div>
+
                 <div style="margin-top:2em">
                     <button is="emby-button" type="submit" class="raised button-submit block emby-button">
                         <span>Speichern</span>
@@ -181,8 +223,9 @@
             const pluginId = '09a337a9-3962-401b-af8f-0d485b1146e7';
             const page = document.querySelector('#nocturneConfigPage');
             const checks = ['Enabled', 'NavEnabled', 'HideMyMedia', 'HeroEnabled', 'HeroHideWatched', 'HeroTrailers', 'HeroYouTubeTrailers',
-                'ContinueEnabled', 'Top10Enabled', 'DetailsEnabled', 'LoginBackdrops'];
-            const values = ['AccentColor', 'HeroSource', 'HeroCollectionName', 'HeroItemTypes', 'HeroMaxItems', 'HeroInterval', 'Top10Source', 'Top10ItemTypes'];
+                'ContinueEnabled', 'Top10Enabled', 'DetailsEnabled', 'LoginBackdrops', 'HeroTrailersMobile', 'SleepTimerEnabled',
+                'IntroDbEnabled', 'IntroDbIntro', 'IntroDbRecap', 'IntroDbCredits', 'IntroDbPreview'];
+            const values = ['AccentColor', 'HeroSource', 'HeroCollectionName', 'HeroItemTypes', 'HeroMaxItems', 'HeroInterval', 'Top10Source', 'Top10ItemTypes', 'IntroDbApiKey'];
 
             function toggleCollection() {
                 page.querySelector('#collectionContainer').style.display =

@@ -6,7 +6,9 @@ Nocturne macht aus der Jellyfin-Weboberfläche einen dunklen, filmischen Streami
 - **Trailer im Hero**: nach ein paar Sekunden läuft der Trailer stumm anstelle des Standbilds (eigene Trailer-Dateien oder YouTube), mit Lautsprecher-Knopf.
 - **Weiterschauen im Querformat** mit Fortschrittsbalken, Folgentitel und Restzeit – inklusive der nächsten Folgen deiner Serien.
 - **Top-10-Zeile** mit großen Ziffern (neu hinzugefügt, nach Bewertung oder am meisten geschaut).
-- **Neue Detailseite**: großes Hintergrundbild mit Logo, große Knöpfe „Abspielen“ / „Fortsetzen · S1 F2“ und „Trailer“, bei Serien Staffel-Tabs mit Folgenliste samt Vorschaubildern.
+- **Neue Detailseite** im Stil des Heros: Hintergrundbild über den ganzen Bildschirm mit Logo, Infos, Inhaltsangabe, großen Knöpfen „Abspielen“ / „Fortsetzen · S1 F2“ und „Trailer“. Darunter Karten mit Details und Ton/Untertitel, runde Besetzungsbilder, bei Serien Staffel-Tabs mit Folgenliste samt Vorschaubildern.
+- **Sleep-Timer** im Player: 15–90 Minuten oder „Ende der Folge“, mit sanftem Ausblenden. Jellysleep wird nicht mehr gebraucht.
+- **Intro & Abspann überspringen** mit Zeitmarken aus der Community-Datenbank TheIntroDB – ohne weiteres Plugin.
 - **Anmeldeseite** mit wechselnden Hintergrundbildern aus deiner Bibliothek und Glas-Karte.
 - **Navigationsleiste**: am PC eine schmale Icon-Leiste links, die beim Drüberfahren ausklappt. Am Handy eine Leiste unten (Startseite, Suche, Bibliotheken, Mehr).
 - **Eigene Icons**: ein durchgehendes Icon-Set (167 Icons), das Jellyfins Standard-Icons überall ersetzt – auch im Player und im Dashboard.
@@ -57,11 +59,22 @@ Dashboard → Plugins → Nocturne Theme:
 - Theme an/aus, Akzentfarbe
 - Navigationsleiste an/aus, „Meine Medien“-Zeile ausblenden
 - Hero: an/aus, Quelle (zufällig, zuletzt hinzugefügt, Favoriten, eine bestimmte Sammlung), Filme und/oder Serien, Anzahl, Sekunden pro Titel, Gesehenes weglassen
-- Hero-Trailer an/aus, YouTube-Trailer als Ersatz an/aus (eigene Trailer wie `Film-trailer.mkv` haben Vorrang; Trailer laufen nur am PC)
+- Hero-Trailer an/aus, YouTube-Trailer als Ersatz an/aus (eigene Trailer wie `Film-trailer.mkv` haben Vorrang), Trailer auch am Handy an/aus
 - „Weiterschauen“ im Querformat an/aus (ersetzt Jellyfins Zeilen „Weiterschauen“ und „Als Nächstes“)
 - Top 10: an/aus, sortiert nach neu hinzugefügt, Bewertung oder „am meisten geschaut“ (zählt die Wiedergaben **aller** Benutzer zusammen; jeder sieht trotzdem nur, worauf er Zugriff hat), Filme und/oder Serien
 - Neue Detailseite an/aus
+- Sleep-Timer an/aus
+- TheIntroDB an/aus, welche Marken (Intro, Rückblick, Abspann, Vorschau), optionaler API-Schlüssel
 - Hintergrundbilder auf der Anmeldeseite an/aus. Achtung: Diese Bilder (nur Hintergründe, keine Titel) sind auch für Leute sichtbar, die nicht angemeldet sind.
+
+### Intro & Abspann überspringen (TheIntroDB)
+
+Nocturne holt die Zeitmarken von [theintrodb.org](https://theintrodb.org) und speichert sie als Jellyfin-*Media Segments*. Dann zeigt Jellyfin den Knopf „Intro überspringen“ – im Browser, in der Android-App und in allen Apps, die Media Segments unterstützen.
+
+- Die Marken werden **nicht beim Abspielen** geholt, sondern beim Bibliotheksscan bzw. mit der geplanten Aufgabe **Dashboard → Geplante Aufgaben → „Media Segment Scan“**. Nach dem Update diese Aufgabe einmal starten.
+- Übertragen werden nur IDs (TVDB/TMDB/IMDb), Staffel, Folge und Laufzeit – keine Dateinamen oder Benutzerdaten.
+- Am zuverlässigsten mit **TVDB-Metadaten** für Serien. Wenn deine Datei eine andere Fassung ist (anderer Schnitt, PAL), können die Zeiten ein paar Sekunden abweichen.
+- Ohne API-Schlüssel sind es 5.000 Abfragen pro Tag. Läuft parallel schon das Plugin *Intro Skipper* oder *TheIntroDB*, kannst du die Funktion hier ausschalten.
 
 Tipp: Lege eine Sammlung „Startseite“ an und wähle sie als Quelle, dann bestimmst du selbst, was oben läuft.
 

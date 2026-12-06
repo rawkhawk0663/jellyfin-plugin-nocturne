@@ -200,6 +200,7 @@ const icons = {
     restore: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9M12 8.5V12l2.5 1.8"/>',
     power: '<path d="M12 3.5v8M7.2 6.4a7.5 7.5 0 1 0 9.6 0"/>',
     schedule: CLOCK,
+    moon: '<path d="M19.5 14.6A7.6 7.6 0 0 1 9.4 4.5a7.6 7.6 0 1 0 10.1 10.1z"/><path d="M16.5 3.5v2.6M15.2 4.8h2.6" stroke-width="1.5"/>',
     timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3.5h4M18 6.5l1.2-1.2"/>',
 
     // media & libraries
@@ -292,7 +293,7 @@ const material = {
     download_done: 'download_done', file_upload: 'upload', vertical_align_top: 'upload', upload: 'upload', backup: 'cloud_upload',
     share: 'share', content_copy: 'content_copy', save: 'save', folder: 'folder', folder_open: 'folder', article: 'article',
     description: 'article', comment: 'comment', push_pin: 'push_pin', refresh: 'refresh', restore: 'restore', history: 'restore',
-    power_settings_new: 'power', schedule: 'schedule', access_time: 'schedule', timer: 'timer',
+    power_settings_new: 'power', schedule: 'schedule', access_time: 'schedule', timer: 'timer', bedtime: 'moon', nightlight: 'moon', dark_mode: 'moon',
     movie: 'movie', theaters: 'movie', local_movies: 'movie', tv: 'tv', live_tv: 'live_tv', dvr: 'dvr', ondemand_video: 'ondemand_video',
     music_video: 'music_video', video_library: 'video_library', videocam: 'videocam', book: 'book', menu_book: 'book', library_books: 'book',
     photo: 'photo', image: 'photo', insert_photo: 'photo', photo_library: 'photo_library', photo_album: 'photo_library',
