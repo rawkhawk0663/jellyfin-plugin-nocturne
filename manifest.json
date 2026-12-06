@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/rawkhawk0663/jellyfin-plugin-nocturne/main/assets/logo.png",
     "versions": [
       {
+        "version": "1.4.1.0",
+        "changelog": "- Behoben: Die Bildschirmsperre liess sich auf Touch-Geräten nicht mehr entsperren.\n- Behoben: Titel, Bewertung und „Folgen“ fehlten im Player, wenn umgewandelt (HLS) abgespielt wird, z. B. am Handy.\n- Knopfleiste bleibt einzeilig: Knöpfe anderer Plugins kommen nach rechts, und wenn der Platz nicht reicht, zeigen die Knöpfe nur noch Symbole.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/rawkhawk0663/jellyfin-plugin-nocturne/releases/download/v1.4.1.0/nocturne-theme_1.4.1.0.zip",
+        "checksum": "21cc8fe441e8b9c3f306f9d181a334a4",
+        "timestamp": "2026-12-06T19:59:38Z"
+      },
+      {
         "version": "1.4.0.0",
         "changelog": "- Neuer Player im Kino-Layout: Titel oben links, Zurück/Play/Vorspulen gross in der Mitte (mit Sekunden im Symbol), Fortschrittsbalken über die ganze Breite mit Restzeit, unten beschriftete Knöpfe für Tempo, Folgen, Audio & Untertitel, Nächste Folge und Sleep-Timer.\n- Folgen-Panel im Player: Staffeln als Tabs, Folgen mit Bild und Fortschritt, die aktuelle ist markiert. Antippen startet die Folge.\n- Audio & Untertitel in einem gemeinsamen Panel mit zwei Spalten.\n- Tempo-Wahl von 0,5× bis 2× direkt im Player.\n- Bildschirmsperre: sperrt alle Berührungen, z. B. beim Halten des Handys. Antippen zeigt den Knopf zum Entsperren.\n- Doppeltippen links oder rechts spult zurück oder vor, jeder weitere Tipp nochmal (mit Animation).\n- Bewertungen: „Nicht mein Ding“, „Gefällt mir“ und „Lieben“ im Player und auf der Detailseite, dort mit „x % gefällt das“ über alle Benutzer. Gespeichert in Jellyfins eigener Bewertung pro Benutzer, bei Serien für die ganze Serie.\n- Am Computer lässt sich das Layout im Player umschalten (Kino oder klassisch), die Wahl gilt für den Browser. Den Standard legst du in den Einstellungen fest.",
         "targetAbi": "12.0.0.0",
