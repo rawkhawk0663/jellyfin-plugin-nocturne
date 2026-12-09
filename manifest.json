@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/rawkhawk0663/jellyfin-plugin-nocturne/main/assets/logo.png",
     "versions": [
       {
+        "version": "1.4.3.0",
+        "changelog": "- Weniger Speicher auf der Startseite: Der unscharfe Hintergrund hinter den grossen Slides nutzt ein kleines Bild statt des Vollbilds (pro Slide rund 8 MB weniger Bildspeicher), und das Hintergrundbild wird nur so gross geladen, wie der Bildschirm es braucht.\n- Weniger Rechenarbeit: Nocturne misst die Seite nicht mehr bei jeder kleinen Änderung neu und überspringt im Player die Uhrzeit-Anzeigen, die sich mehrmals pro Sekunde ändern.\n- Nocturne-Dateien bleiben im Browser-Speicher, bis eine neue Version kommt: weniger Anfragen beim Öffnen von Jellyfin.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/rawkhawk0663/jellyfin-plugin-nocturne/releases/download/v1.4.3.0/nocturne-theme_1.4.3.0.zip",
+        "checksum": "4bd20e6291b668e979d0dbb19f036e37",
+        "timestamp": "2026-12-09T23:20:14Z"
+      },
+      {
         "version": "1.4.2.0",
         "changelog": "- Behoben: Kino-Layout fehlte in der Jellyfin-Desktop-App. Die App hält die Seite im eigenen Speicher fest; Nocturne lädt sie nach einem Plugin-Update jetzt einmal selbst neu und holt den Player immer in der installierten Version.\n- Behoben: Das Sleep-Timer-Menü ging am quer gehaltenen Handy nach unten aus dem Bild. Es öffnet sich jetzt dort, wo Platz ist, bei wenig Höhe zweispaltig.",
         "targetAbi": "12.0.0.0",
