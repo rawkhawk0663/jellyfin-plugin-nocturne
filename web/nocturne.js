@@ -362,9 +362,18 @@
         });
     }
 
+    // Header height as a CSS variable; a ResizeObserver keeps it current without measuring on every DOM change.
+    let headerEl = null;
+    let headerObs = null;
     function measureHeader() {
         const h = document.querySelector('header.MuiAppBar-root');
-        if (h) html.style.setProperty('--nt-header-h', `${Math.round(h.getBoundingClientRect().height)}px`);
+        if (!h || h === headerEl) return;
+        headerEl = h;
+        const set = height => html.style.setProperty('--nt-header-h', `${Math.round(height)}px`);
+        if (!('ResizeObserver' in window)) { set(h.getBoundingClientRect().height); headerEl = null; return; }
+        headerObs?.disconnect();
+        headerObs = new ResizeObserver(entries => set(entries[0].target.getBoundingClientRect().height));
+        headerObs.observe(h);
     }
 
     async function updateNav() {
@@ -468,7 +477,10 @@
 
     function slideHtml(item, i) {
         const serverId = item.ServerId || api().serverId();
-        const backdrop = imageUrl(item.Id, 'Backdrop/0', { maxWidth: 1920, quality: 90, tag: item.BackdropImageTags[0] });
+        const tag = item.BackdropImageTags[0];
+        const backdrop = imageUrl(item.Id, 'Backdrop/0', { maxWidth: heroImageWidth(), quality: 90, tag });
+        // The blurred copy behind it needs only a tiny picture: same look, a fraction of the memory
+        const blur = imageUrl(item.Id, 'Backdrop/0', { maxWidth: 240, quality: 60, tag });
         const logoTag = item.ImageTags?.Logo;
         const title = logoTag
             ? `<h2 class="nt-hero-title nt-hero-title-logo"><img src="${esc(imageUrl(item.Id, 'Logo', { maxWidth: 700, quality: 90, tag: logoTag }))}" alt="${esc(item.Name)}" draggable="false"></h2>`
@@ -477,7 +489,7 @@
         const overview = item.Overview || (item.Taglines && item.Taglines[0]) || '';
         return `
         <div class="nt-slide${i === hero.index ? ' is-active' : ''}" data-index="${i}" aria-roledescription="slide" aria-label="${esc(t('slide'))} ${i + 1}">
-            <div class="nt-slide-media" data-src="${esc(backdrop)}">
+            <div class="nt-slide-media" data-src="${esc(backdrop)}" data-blur="${esc(blur)}">
                 <div class="nt-slide-blur"></div>
                 <div class="nt-slide-img"></div>
                 <div class="nt-slide-shade"></div>
@@ -501,6 +513,13 @@
         </div>`;
     }
 
+    // Backdrop only as wide as the screen can show (a phone does not need 1920 px), in steps for the image cache.
+    function heroImageWidth() {
+        // Longest screen side: on a phone held upright the picture is cropped to the height ("cover")
+        const px = Math.max(window.screen?.width || 0, window.screen?.height || 0, window.innerWidth) * Math.min(window.devicePixelRatio || 1, 2);
+        return Math.min(1920, Math.max(640, Math.ceil(px / 320) * 320));
+    }
+
     function loadSlideImage(slide) {
         if (!slide) return;
         const media = slide.querySelector('.nt-slide-media');
@@ -510,9 +529,9 @@
         const img = new Image();
         img.onload = () => media.classList.add('is-loaded');
         img.src = src;
-        const css = `url("${src.replace(/"/g, '%22')}")`;
-        media.querySelector('.nt-slide-blur').style.backgroundImage = css;
-        media.querySelector('.nt-slide-img').style.backgroundImage = css;
+        const css = u => `url("${u.replace(/"/g, '%22')}")`;
+        media.querySelector('.nt-slide-blur').style.backgroundImage = css(media.dataset.blur || src);
+        media.querySelector('.nt-slide-img').style.backgroundImage = css(src);
     }
 
     function buildHero(items) {
@@ -722,13 +741,15 @@
         const el = hero.el;
         if (!el || !document.contains(el)) return;
         // Pull the hero to the very top-left edge of the viewport (under the transparent app bar and the rail).
-        el.style.marginTop = '0px';
-        el.style.marginLeft = '0px';
+        // Measured once and corrected from the current margins, so an unchanged hero costs no extra layout.
         const r = el.getBoundingClientRect();
-        const top = r.top + window.scrollY;
-        el.style.marginTop = `${-top}px`;
-        el.style.marginLeft = `${-r.left}px`;
-        el.style.width = `${document.documentElement.clientWidth}px`;
+        const top = Math.round(r.top + window.scrollY);
+        const left = Math.round(r.left);
+        const width = document.documentElement.clientWidth;
+        if (top === 0 && left === 0 && Math.round(r.width) === width) return;
+        el.style.marginTop = `${(parseFloat(el.style.marginTop) || 0) - top}px`;
+        el.style.marginLeft = `${(parseFloat(el.style.marginLeft) || 0) - left}px`;
+        el.style.width = `${width}px`;
     }
 
     function isHomeTab() {
@@ -741,7 +762,12 @@
         const want = config.heroEnabled && !!userId() && !!homeTab && isHomeTab() && navAllowedHere();
         html.classList.toggle('nt-hero-on', want);
         if (!want) { stopTrailer(); return; }
-        if (homeTab.querySelector(':scope > .nt-hero')) { bleedHero(); return; }
+        if (homeTab.querySelector(':scope > .nt-hero')) {
+            // Measure again only when something that moves the hero changed (window, rail, header, page shown)
+            const key = `${window.innerWidth}x${window.innerHeight}|${html.className}|${html.style.getPropertyValue('--nt-header-h')}|${viewShows}`;
+            if (key !== hero.bleedKey) { hero.bleedKey = key; bleedHero(); }
+            return;
+        }
 
         const items = await loadHeroItems();
         // the page may have changed while loading
@@ -1698,6 +1724,7 @@
         });
     }
 
+    let viewShows = 0;
     let lastUser = null;
     function checkUser() {
         const uid = userId();
@@ -1755,6 +1782,7 @@
         document.addEventListener('visibilitychange', () => { if (document.hidden) stopTrailer(); else if (hero.el && document.contains(hero.el)) scheduleTrailer(); });
         window.addEventListener('resize', () => { schedule(); bleedHero(); });
         document.addEventListener('viewshow', e => {
+            viewShows++;
             if (e.target?.id === 'indexPage') rows.stale = true;
             if (e.target?.classList?.contains('itemDetailPage')) {
                 details.itemId = null; details.item = null; details.eps = {};
@@ -1762,8 +1790,13 @@
             }
             schedule();
         }, true);
-        new MutationObserver(() => { checkUser(); schedule(); })
-            .observe(document.body, { childList: true, subtree: true });
+        // The player rewrites its clock texts several times a second: those changes need no update here.
+        const QUIET = '.osdTimeText, .osdPositionText, .osdDurationText, .sliderBubble, .nt-sleep-badge, .nt-sleep-left, .nt-sleep-toast';
+        new MutationObserver(records => {
+            if (records.every(r => r.target.nodeType === 1 && r.target.closest(QUIET))) return;
+            checkUser();
+            schedule();
+        }).observe(document.body, { childList: true, subtree: true });
         checkUser();
         schedule();
         console.info(`[Nocturne] v${VERSION} ready`);

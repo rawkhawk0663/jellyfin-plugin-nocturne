@@ -253,7 +253,10 @@ public class NocturneController : ControllerBase
         }
 
         byte[] bytes = Cache.GetOrAdd(resourceName, Load);
-        Response.Headers.CacheControl = "public, max-age=86400";
+        // Addresses carry ?v=<version>, so a file never changes under the same address
+        Response.Headers.CacheControl = Request.Query.ContainsKey("v")
+            ? "public, max-age=31536000, immutable"
+            : "public, max-age=86400";
         return File(bytes, ContentType(path));
     }
 

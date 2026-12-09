@@ -213,15 +213,17 @@
     let fitSig = '';
     function fitButtons(buttons) {
         if (!html.classList.contains('nt-cine') || bottomHidden(buttons)) return;
-        const sig = `${window.innerWidth}|${[...buttons.querySelectorAll('button')].filter(b => b.offsetParent).length}`;
+        const sig = `${window.innerWidth}|${[...buttons.querySelectorAll('button')].filter(b => !b.hidden && !b.classList.contains('hide')).length}`;
         if (sig === fitSig) return;
         fitSig = sig;
         html.classList.remove('nt-cine-compact');
         if (buttons.scrollWidth > buttons.clientWidth + 2) html.classList.add('nt-cine-compact');
     }
 
+    // Class check instead of offsetParent: no forced layout on every DOM change
     function bottomHidden(el) {
-        return !el.offsetParent;
+        const bottom = el.closest('.videoOsdBottom');
+        return !bottom || bottom.classList.contains('hide') || bottom.classList.contains('videoOsdBottom-hidden');
     }
 
     function setShown(el, on) {
@@ -601,7 +603,15 @@
     window.matchMedia('(pointer: coarse)').addEventListener?.('change', applyLayout);
     window.addEventListener('resize', () => { fitSig = ''; schedule(); });
     window.addEventListener('hashchange', () => { if (!/^#!?\/video/.test(location.hash)) leave(); schedule(); });
-    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    // Only the player matters here: skip changes elsewhere and the clock texts that tick during playback.
+    const QUIET = '.osdTimeText, .osdPositionText, .osdDurationText, .sliderBubble, .nt-sleep-badge, .nt-seek-fx';
+    new MutationObserver(records => {
+        for (const r of records) {
+            const t = r.target;
+            if (t.nodeType !== 1) continue;
+            if (r.type === 'attributes' ? t.id === 'videoOsdPage' || t.closest('#videoOsdPage') : !t.closest(QUIET)) { schedule(); return; }
+        }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
     applyLayout();
     schedule();

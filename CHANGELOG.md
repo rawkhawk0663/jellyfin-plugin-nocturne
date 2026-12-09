@@ -3,6 +3,12 @@
 Neue Version: Abschnitt oben ergänzen, Nummer in `VERSION` erhöhen, nach `main` pushen.
 Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `manifest.json` ein.
 
+## 1.4.3.0
+
+- Weniger Speicher auf der Startseite: Der unscharfe Hintergrund hinter den grossen Slides nutzt ein kleines Bild statt des Vollbilds (pro Slide rund 8 MB weniger Bildspeicher), und das Hintergrundbild wird nur so gross geladen, wie der Bildschirm es braucht.
+- Weniger Rechenarbeit: Nocturne misst die Seite nicht mehr bei jeder kleinen Änderung neu und überspringt im Player die Uhrzeit-Anzeigen, die sich mehrmals pro Sekunde ändern.
+- Nocturne-Dateien bleiben im Browser-Speicher, bis eine neue Version kommt: weniger Anfragen beim Öffnen von Jellyfin.
+
 ## 1.4.2.0
 
 - Behoben: Kino-Layout fehlte in der Jellyfin-Desktop-App. Die App hält die Seite im eigenen Speicher fest; Nocturne lädt sie nach einem Plugin-Update jetzt einmal selbst neu und holt den Player immer in der installierten Version.
