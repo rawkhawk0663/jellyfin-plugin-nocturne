@@ -3,6 +3,13 @@
 Neue Version: Abschnitt oben ergänzen, Nummer in `VERSION` erhöhen, nach `main` pushen.
 Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `manifest.json` ein.
 
+## 1.4.4.0
+
+- Schnellerer Start: Menü, Spotlight und die Reihen „Weiterschauen“ und „Top 10“ erscheinen jetzt zusammen mit der Startseite statt einen Moment später.
+  - Nocturne merkt sich Einstellungen, Menü, Spotlight und Reihen vom letzten Mal und zeigt sie sofort; die frischen Daten werden im Hintergrund geladen und ersetzen sie.
+  - Die Anfragen an den Server starten, sobald du angemeldet bist, nicht erst wenn Jellyfin die Startseite fertig gezeichnet hat. Das erste Spotlight-Bild wird schon vorab geladen.
+  - Doppelte Anfragen beim Öffnen der Startseite fallen weg.
+
 ## 1.4.3.0
 
 - Weniger Speicher auf der Startseite: Der unscharfe Hintergrund hinter den grossen Slides nutzt ein kleines Bild statt des Vollbilds (pro Slide rund 8 MB weniger Bildspeicher), und das Hintergrundbild wird nur so gross geladen, wie der Bildschirm es braucht.

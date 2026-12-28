@@ -96,6 +96,22 @@
 
     let config = { ...DEFAULTS };
 
+    /* Small local cache: lets Nocturne show the last known config, menu, spotlight and rows right away while
+       the fresh data loads in the background (like streaming apps do). Per server, cleared on a new version. */
+    const store = {
+        key: k => `nocturne-cache:${k}`,
+        get(k) {
+            try {
+                const v = JSON.parse(localStorage.getItem(store.key(k)) || 'null');
+                return v && v.ver === VERSION ? v.data : null;
+            } catch { return null; }
+        },
+        set(k, data) {
+            try { localStorage.setItem(store.key(k), JSON.stringify({ ver: VERSION, at: Date.now(), data })); } catch { /* full or blocked */ }
+        }
+    };
+    const serverKey = () => { try { return window.ApiClient?.serverId?.() || ''; } catch { return ''; } };
+
     function esc(s) {
         return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -211,16 +227,41 @@
     /* Config                                                              */
     /* ------------------------------------------------------------------ */
 
-    async function loadConfig() {
+    async function fetchConfig() {
         try {
             const url = api() ? api().getUrl('Nocturne/Config') : '../Nocturne/Config';
             const res = await fetch(url, { cache: 'no-store' });
             if (res.ok) {
-                config = { ...DEFAULTS, ...lowerFirstKeys(await res.json()) };
+                const fresh = { ...DEFAULTS, ...lowerFirstKeys(await res.json()) };
+                store.set(`config:${serverKey()}`, fresh);
+                return fresh;
             }
         } catch (e) {
-            console.warn('[Nocturne] could not load config, using defaults', e);
+            console.warn('[Nocturne] could not load config', e);
         }
+        return null;
+    }
+
+    // With a cached config Nocturne starts at once and takes the fresh one when it arrives.
+    async function loadConfig() {
+        const cached = store.get(`config:${serverKey()}`);
+        const fresh = fetchConfig();
+        if (cached) {
+            config = cached;
+            fresh.then(c => {
+                if (!c) return;
+                const changed = JSON.stringify(c) !== JSON.stringify(config);
+                config = c;
+                if (reloadIfOutdated()) return;
+                if (changed) { applyConfig(); loadModules(); views = null; hero.items = null; rows.stale = true; schedule(); }
+            });
+        } else {
+            config = (await fresh) || { ...DEFAULTS };
+        }
+        applyConfig();
+    }
+
+    function applyConfig() {
         const rgb = parseHex(config.accentColor);
         if (rgb) {
             html.style.setProperty('--nt-accent', config.accentColor);
@@ -242,12 +283,26 @@
         if (!uid) return null;
         if (views && viewsUser === uid) return views;
         if (viewsLoading) return viewsLoading;
-        viewsLoading = api().getUserViews({}, uid)
+        const key = `views:${serverKey()}:${uid}`;
+        const slim = list => list.map(v => ({ Id: v.Id, Name: v.Name, CollectionType: v.CollectionType, Type: v.Type }));
+        const fetching = api().getUserViews({}, uid)
             .then(res => {
-                views = (res?.Items || []);
+                const fresh = slim(res?.Items || []);
+                store.set(key, fresh);
+                const changed = JSON.stringify(fresh) !== JSON.stringify(views);
+                views = fresh;
                 viewsUser = uid;
+                if (changed) schedule();
                 return views;
-            })
+            });
+        const cached = store.get(key);
+        if (cached) {
+            views = cached;
+            viewsUser = uid;
+            fetching.catch(() => { /* keep the cached menu */ });
+            return views;
+        }
+        viewsLoading = fetching
             .catch(e => { console.warn('[Nocturne] user views failed', e); return []; })
             .finally(() => { viewsLoading = null; });
         return viewsLoading;
@@ -435,7 +490,29 @@
         if (!uid) return [];
         if (hero.items && hero.itemsUser === uid) return hero.items;
         if (hero.loading) return hero.loading;
-        hero.loading = (async () => {
+        // Last session's spotlight shows at once; the new pick is fetched now and saved for the next start.
+        const key = `hero:${serverKey()}:${uid}:${JSON.stringify([heroQuery(), config.heroCollectionName])}`;
+        const cached = store.get(key);
+        if (cached?.length) {
+            hero.items = cached;
+            hero.itemsUser = uid;
+            fetchHeroItems(uid).then(items => { if (items.length) store.set(key, items); }).catch(() => { /* ignore */ });
+            return hero.items;
+        }
+        hero.loading = fetchHeroItems(uid).then(items => {
+            hero.items = items;
+            hero.itemsUser = uid;
+            store.set(key, items);
+            return items;
+        }).catch(e => {
+            console.warn('[Nocturne] hero items failed', e);
+            return [];
+        }).finally(() => { hero.loading = null; });
+        return hero.loading;
+    }
+
+    function fetchHeroItems(uid) {
+        return (async () => {
             const q = heroQuery();
             if (config.heroSource === 'collection' && config.heroCollectionName) {
                 const sets = await api().getItems(uid, {
@@ -449,14 +526,8 @@
                 }
             }
             const res = await api().getItems(uid, q);
-            hero.items = (res?.Items || []).filter(i => i.BackdropImageTags?.length);
-            hero.itemsUser = uid;
-            return hero.items;
-        })().catch(e => {
-            console.warn('[Nocturne] hero items failed', e);
-            return [];
-        }).finally(() => { hero.loading = null; });
-        return hero.loading;
+            return (res?.Items || []).filter(i => i.BackdropImageTags?.length);
+        })();
     }
 
     function metaHtml(item) {
@@ -786,7 +857,7 @@
     /* Home rows: Continue watching (landscape) and Top 10                 */
     /* ------------------------------------------------------------------ */
 
-    const rows = { user: null, stale: true, loading: null, data: null };
+    const rows = { user: null, stale: true, loading: null, data: null, rev: null };
 
     function getJson(path, params) {
         return api().getJSON(api().getUrl(path, params));
@@ -960,20 +1031,39 @@
             host.className = 'nt-rows';
             tab.insertBefore(host, sections || null);
             bindRow(host);
-            if (rows.data) renderRows(host, rows.data);
         } else if (sections && host.nextElementSibling !== sections) {
             tab.insertBefore(host, sections);
         }
 
         const uid = userId();
-        if (rows.user !== uid) { rows.user = uid; rows.stale = true; rows.data = null; host.innerHTML = ''; }
+        if (rows.user !== uid) { host.innerHTML = ''; }
+        loadRows(uid);
+        if (rows.data && host.dataset.rendered !== rows.rev) renderRows(host, rows.data);
+    }
+
+    // Fetches the rows (also before the home page exists); the last known rows are shown meanwhile.
+    function loadRows(uid) {
+        if (!uid) return;
+        const key = `rows:${serverKey()}:${uid}:${config.continueEnabled}:${config.top10Enabled}:${config.top10Source}:${config.top10ItemTypes}`;
+        if (rows.user !== uid) {
+            rows.user = uid; rows.stale = true;
+            rows.data = store.get(key);
+            rows.rev = rows.data ? 'cache' : null;
+        }
         if (!rows.stale || rows.loading) return;
         rows.stale = false;
+        rows.at = Date.now();
         rows.loading = Promise.all([
             config.continueEnabled ? loadContinue(uid).catch(e => { console.warn('[Nocturne] continue failed', e); return []; }) : [],
             config.top10Enabled ? loadTop10(uid).catch(e => { console.warn('[Nocturne] top 10 failed', e); return []; }) : []
         ]).then(([cont, top]) => {
-            rows.data = { cont, top };
+            if (rows.user !== uid) return;
+            const data = { cont, top };
+            const same = JSON.stringify(data) === JSON.stringify(rows.data);
+            store.set(key, data);
+            if (same) return;
+            rows.data = data;
+            rows.rev = String(Date.now());
             const h = document.querySelector('#indexPage #homeTab > .nt-rows');
             if (h) renderRows(h, rows.data);
         }).finally(() => { rows.loading = null; });
@@ -987,6 +1077,7 @@
             out += rowHtml('top10', `<span class="nt-top10-mark">${esc(t('top10'))}</span> ${esc(sub)}`, data.top.map(topCardHtml).join(''));
         }
         host.innerHTML = out;
+        host.dataset.rendered = rows.rev || '';
     }
 
     /* ------------------------------------------------------------------ */
@@ -1733,6 +1824,7 @@
             views = null; hero.items = null; hero.index = 0;
             document.getElementById('nt-rail')?.remove();
             document.getElementById('nt-bottomnav')?.remove();
+            prefetch();
         }
     }
 
@@ -1758,6 +1850,29 @@
         return true;
     }
 
+    function loadModules() {
+        if (config.backgroundAudio) loadModule('nocturne-bgaudio.js');
+        if (config.playerCinema) loadModule('nocturne-player.js');
+    }
+
+    // Start the home page's requests right away instead of waiting until Jellyfin has drawn the page,
+    // and warm up the first spotlight picture.
+    function prefetch() {
+        const uid = userId();
+        if (!uid) return;
+        if (config.navEnabled) getViews();
+        if (config.continueEnabled || config.top10Enabled) loadRows(uid);
+        if (config.heroEnabled) {
+            Promise.resolve(loadHeroItems()).then(items => {
+                const item = items?.[hero.index] || items?.[0];
+                if (!item?.BackdropImageTags?.length) return;
+                const tag = item.BackdropImageTags[0];
+                new Image().src = imageUrl(item.Id, 'Backdrop/0', { maxWidth: heroImageWidth(), quality: 90, tag });
+                new Image().src = imageUrl(item.Id, 'Backdrop/0', { maxWidth: 240, quality: 60, tag });
+            }).catch(() => { /* ignore */ });
+        }
+    }
+
     function loadModule(file) {
         if (document.querySelector(`script[data-nt-module="${file}"]`)) return;
         const el = document.createElement('script');
@@ -1776,14 +1891,18 @@
             t, esc, ic, getJson, imageUrl, logoFor, seLabel, episodeRowHtml, playingItemId, osdInfoHtml, userId,
             makeRateGroup, rateTarget, schedule: () => schedule()
         });
-        if (config.backgroundAudio) loadModule('nocturne-bgaudio.js');
-        if (config.playerCinema) loadModule('nocturne-player.js');
+        loadModules();
+        (function waitForUser(n) {
+            checkUser();
+            if (!lastUser && n < 100) setTimeout(() => waitForUser(n + 1), 50);
+        })(0);
         window.addEventListener('hashchange', schedule);
         document.addEventListener('visibilitychange', () => { if (document.hidden) stopTrailer(); else if (hero.el && document.contains(hero.el)) scheduleTrailer(); });
         window.addEventListener('resize', () => { schedule(); bleedHero(); });
         document.addEventListener('viewshow', e => {
             viewShows++;
-            if (e.target?.id === 'indexPage') rows.stale = true;
+            // Back on the home page: refresh the rows, unless they were just loaded (e.g. right at start)
+            if (e.target?.id === 'indexPage' && Date.now() - (rows.at || 0) > 5000) rows.stale = true;
             if (e.target?.classList?.contains('itemDetailPage')) {
                 details.itemId = null; details.item = null; details.eps = {};
                 e.target.querySelector('.nt-episodes')?.remove();
