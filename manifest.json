@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/rawkhawk0663/jellyfin-plugin-nocturne/main/assets/logo.png",
     "versions": [
       {
+        "version": "1.4.5.0",
+        "changelog": "- Player on phones (landscape): smaller \"Skip intro\" pill placed just above the seek bar, so it no longer covers the +30 button.\n- Player on phones: slightly smaller rating, top-bar and centre buttons.\n- \"Fetching additional data\" is now a small spinning icon (on desktop with a short label) instead of a wrapped three-line text.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/rawkhawk0663/jellyfin-plugin-nocturne/releases/download/v1.4.5.0/nocturne-theme_1.4.5.0.zip",
+        "checksum": "b5fbfd42f2e6d273e4c604acc0b86bc4",
+        "timestamp": "2026-12-30T23:14:47Z"
+      },
+      {
         "version": "1.4.4.0",
         "changelog": "- Schnellerer Start: Menü, Spotlight und die Reihen „Weiterschauen“ und „Top 10“ erscheinen jetzt zusammen mit der Startseite statt einen Moment später.\n  - Nocturne merkt sich Einstellungen, Menü, Spotlight und Reihen vom letzten Mal und zeigt sie sofort; die frischen Daten werden im Hintergrund geladen und ersetzen sie.\n  - Die Anfragen an den Server starten, sobald du angemeldet bist, nicht erst wenn Jellyfin die Startseite fertig gezeichnet hat. Das erste Spotlight-Bild wird schon vorab geladen.\n  - Doppelte Anfragen beim Öffnen der Startseite fallen weg.",
         "targetAbi": "12.0.0.0",
