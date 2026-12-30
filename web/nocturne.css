@@ -1429,6 +1429,53 @@ html.nocturne .skip-button .material-icons {
     }
 }
 
+/* Phone landscape: a compact pill that sits just above the seek bar, clear of the centre controls */
+@media (max-height: 520px) {
+    html.nocturne .skip-button-container {
+        bottom: calc(max(16px, env(safe-area-inset-bottom)) + 92px);
+    }
+
+    html.nocturne :is(.skip-button, .skipSegment, .btnSkipIntro, .skipIntro) {
+        height: 38px;
+        gap: 8px;
+        margin-right: max(var(--nt-gutter, 16px), env(safe-area-inset-right));
+        padding: 0 7px 0 16px !important;
+        font-size: 0.86rem !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    html.nocturne .skip-button .material-icons {
+        width: 26px;
+        height: 26px;
+        font-size: 16px;
+    }
+}
+
+/* "Fetching additional data": one quiet line with a spinning icon instead of a wrapped label */
+html.nocturne #videoOsdPage .osdMediaStatus {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 0 12px;
+    white-space: nowrap;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+html.nocturne #videoOsdPage .osdMediaStatus.hide {
+    display: none;
+}
+
+html.nocturne #videoOsdPage .osdMediaStatus .material-icons {
+    font-size: 18px;
+    animation: nt-spin 1.2s linear infinite;
+}
+
+@keyframes nt-spin {
+    to { transform: rotate(360deg); }
+}
+
 /* Settings / track menus over the player: glass popovers */
 html.nocturne .actionSheet {
     background: rgba(18, 20, 29, 0.88);
@@ -3830,37 +3877,41 @@ html.nt-locked body {
     }
 
     .nt-rate-osd {
-        gap: 8px;
+        gap: 6px;
     }
 
     .nt-rate-osd .nt-rate-btn {
-        width: 44px;
-        height: 44px;
-        font-size: 21px;
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
     }
 
     .nt-cine-tools .nt-cine-btn {
-        width: 44px;
-        height: 44px;
-        font-size: 23px;
+        width: 40px;
+        height: 40px;
+        font-size: 21px;
+    }
+
+    html.nt-cine #videoOsdPage .osdMediaStatus span:not(.material-icons) {
+        display: none;
     }
 
     html.nt-cine #videoOsdPage .videoOsdBottom .buttons .btnPause {
-        width: 70px;
-        height: 70px;
-    }
-
-    html.nt-cine #videoOsdPage .videoOsdBottom .btnPause .xlargePaperIconButton {
-        font-size: 32px;
-    }
-
-    html.nt-cine #videoOsdPage .videoOsdBottom .buttons :is(.btnRewind, .btnFastForward) {
         width: 62px;
         height: 62px;
     }
 
+    html.nt-cine #videoOsdPage .videoOsdBottom .btnPause .xlargePaperIconButton {
+        font-size: 28px;
+    }
+
+    html.nt-cine #videoOsdPage .videoOsdBottom .buttons :is(.btnRewind, .btnFastForward) {
+        width: 54px;
+        height: 54px;
+    }
+
     html.nt-cine #videoOsdPage .videoOsdBottom .buttons :is(.btnRewind, .btnFastForward) .material-icons {
-        font-size: 46px;
+        font-size: 40px;
     }
 
     html.nt-cine #videoOsdPage .videoOsdBottom .buttons {

@@ -3,6 +3,12 @@
 Neue Version: Abschnitt oben ergänzen, Nummer in `VERSION` erhöhen, nach `main` pushen.
 Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `manifest.json` ein.
 
+## 1.4.5.0
+
+- Player on phones (landscape): smaller "Skip intro" pill placed just above the seek bar, so it no longer covers the +30 button.
+- Player on phones: slightly smaller rating, top-bar and centre buttons.
+- "Fetching additional data" is now a small spinning icon (on desktop with a short label) instead of a wrapped three-line text.
+
 ## 1.4.4.0
 
 - Schnellerer Start: Menü, Spotlight und die Reihen „Weiterschauen“ und „Top 10“ erscheinen jetzt zusammen mit der Startseite statt einen Moment später.
