@@ -3,6 +3,10 @@
 Neue Version: Abschnitt oben ergänzen, Nummer in `VERSION` erhöhen, nach `main` pushen.
 Die GitHub Action baut dann das Plugin, legt das Release an und trägt es in `manifest.json` ein.
 
+## 1.4.6.0
+
+- "Next episode" at the end of an episode no longer covers the credits: a small pill with a countdown ring on phones, a mini card with picture and episode title on larger screens.
+
 ## 1.4.5.0
 
 - Player on phones (landscape): smaller "Skip intro" pill placed just above the seek bar, so it no longer covers the +30 button.

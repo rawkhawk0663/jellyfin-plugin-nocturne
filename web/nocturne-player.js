@@ -604,7 +604,7 @@
     window.addEventListener('resize', () => { fitSig = ''; schedule(); });
     window.addEventListener('hashchange', () => { if (!/^#!?\/video/.test(location.hash)) leave(); schedule(); });
     // Only the player matters here: skip changes elsewhere and the clock texts that tick during playback.
-    const QUIET = '.osdTimeText, .osdPositionText, .osdDurationText, .sliderBubble, .nt-sleep-badge, .nt-seek-fx';
+    const QUIET = '.osdTimeText, .osdPositionText, .osdDurationText, .sliderBubble, .nt-sleep-badge, .nt-seek-fx, .upNextContainer';
     new MutationObserver(records => {
         for (const r of records) {
             const t = r.target;

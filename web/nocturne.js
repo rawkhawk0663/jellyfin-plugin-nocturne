@@ -58,6 +58,7 @@
             watched: 'Gesehen',
             sleep: 'Sleep-Timer', sleepOff: 'Aus', sleepEp: 'Ende der Folge', sleepTrack: 'Ende des Titels', sleepMin: 'Minuten',
             sleepDone: 'Sleep-Timer: Wiedergabe angehalten', sleepSet: 'Sleep-Timer aktiv',
+            upNextOther: 'Als Nächstes', upNextHide: 'Ausblenden',
             rateDown: 'Nicht mein Ding', rateUp: 'Gefällt mir', rateLove: 'Lieben', rateClear: 'Bewertung entfernt',
             rateStat: '{p} % gefällt das', rateStatOne: '{n} Bewertung', rateStatMany: '{n} Bewertungen'
         },
@@ -73,6 +74,7 @@
             watched: 'Watched',
             sleep: 'Sleep timer', sleepOff: 'Off', sleepEp: 'End of episode', sleepTrack: 'End of track', sleepMin: 'minutes',
             sleepDone: 'Sleep timer: playback paused', sleepSet: 'Sleep timer on',
+            upNextOther: 'Up next', upNextHide: 'Hide',
             rateDown: 'Not for me', rateUp: 'I like this', rateLove: 'Love this', rateClear: 'Rating removed',
             rateStat: '{p}% like this', rateStatOne: '{n} rating', rateStatMany: '{n} ratings'
         }
@@ -1808,11 +1810,90 @@
             updateHero();
             updateRows();
             updateOsd();
+            updateUpNext();
             syncDetailBackdrop();
             updateDetails();
             updateLogin();
             updateSleep();
         });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* "Next episode" at the end: a small pill on phones, a mini card on   */
+    /* larger screens. Jellyfin's own dialog stays in place (hidden) and   */
+    /* keeps doing the work; our buttons click the original ones.          */
+    /* ------------------------------------------------------------------ */
+
+    const RING = 2 * Math.PI * 14;
+    const upNextPill = window.matchMedia('(max-height: 520px), (max-width: 700px)');
+
+    // Jellyfin writes "Series - S1:E5 - Title"
+    function parseUpNext(title) {
+        const m = /^(.*?) - S(\d+):E(\d+)(?:-\d+)?(?: - (.*))?$/.exec(title);
+        return m ? { season: +m[2], episode: +m[3], name: m[4] || '' } : null;
+    }
+
+    async function loadUpNextImage(el, next) {
+        const id = playingItemId();
+        if (!id || !next) return;
+        const uid = userId();
+        const current = await api().getItem(uid, id);
+        if (!current?.SeriesId) return;
+        const res = await getJson(`Shows/${current.SeriesId}/Episodes`, { userId: uid, season: next.season });
+        const ep = res?.Items?.find(i => i.IndexNumber === next.episode && i.ParentIndexNumber === next.season);
+        const tag = ep?.ImageTags?.Primary;
+        if (!tag) return;
+        const img = new Image();
+        img.alt = '';
+        img.onload = () => el.querySelector('.nt-upnext-thumb').prepend(img);
+        img.src = imageUrl(ep.Id, 'Primary', { maxWidth: 360, quality: 85, tag });
+    }
+
+    function updateUpNext() {
+        const box = document.querySelector('#videoOsdPage:not(.hide) .upNextContainer:not(.hide)');
+        // TV: Jellyfin moves the remote's focus to its own button, so keep its dialog there
+        if (!box || html.classList.contains('layout-tv') || box.querySelector('.nt-upnext')) return;
+        const text = box.querySelector('.upNextDialog-nextVideoText');
+        const start = box.querySelector('.btnStartNow');
+        const hide = box.querySelector('.btnHide');
+        if (!text || !start || !hide) return;
+
+        const title = box.querySelector('.upNextDialog-title')?.textContent.trim() || '';
+        const next = parseUpNext(title);
+        const sub = next ? [`S${next.season}`, `${t('episode').charAt(0)}${next.episode}`, next.name].filter(Boolean).join(' · ') : title;
+        const label = next ? t('nextEpisode') : t('upNextOther');
+        const el = document.createElement('div');
+        el.className = 'nt-upnext';
+        el.innerHTML = `<button type="button" class="nt-upnext-start" aria-label="${esc(`${label}: ${sub}`)}">
+                <span class="nt-upnext-thumb"><span class="nt-upnext-ring">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><circle class="nt-upnext-arc" cx="16" cy="16" r="14" stroke-dasharray="${RING}"/></svg>${ic('play')}
+                </span></span>
+                <span class="nt-upnext-text"><span class="nt-upnext-title">${esc(label)} <span class="nt-upnext-sec"></span></span><span class="nt-upnext-sub">${esc(sub)}</span></span>
+            </button>
+            <button type="button" class="nt-upnext-hide" aria-label="${esc(t('upNextHide'))}" title="${esc(t('upNextHide'))}">${ic('close')}</button>`;
+        el.querySelector('.nt-upnext-start').addEventListener('click', e => { e.stopPropagation(); start.click(); });
+        el.querySelector('.nt-upnext-hide').addEventListener('click', e => { e.stopPropagation(); hide.click(); });
+        // Jellyfin waits for the first transitionend on the container to finish hiding: ours must not reach it
+        el.addEventListener('transitionend', e => e.stopPropagation());
+
+        const sec = el.querySelector('.nt-upnext-sec');
+        const arc = el.querySelector('.nt-upnext-arc');
+        let total = 0;
+        const tick = () => {
+            const m = /\d+/.exec(text.querySelector('.upNextDialog-countdownText')?.textContent || '');
+            const left = m ? +m[0] : null;
+            el.classList.toggle('is-static', left === null);
+            if (left === null) { sec.textContent = ''; return; }
+            total = Math.max(total, left, 1);
+            const value = `${left} s`;
+            if (sec.textContent !== value) sec.textContent = value;
+            arc.style.strokeDashoffset = RING * (1 - left / total);
+        };
+        tick();
+        new MutationObserver(tick).observe(text, { childList: true });
+        box.classList.add('nt-upnext-box');
+        box.appendChild(el);
+        if (!upNextPill.matches) loadUpNextImage(el, next).catch(() => { /* the card works without a picture */ });
     }
 
     let viewShows = 0;
@@ -1910,7 +1991,7 @@
             schedule();
         }, true);
         // The player rewrites its clock texts several times a second: those changes need no update here.
-        const QUIET = '.osdTimeText, .osdPositionText, .osdDurationText, .sliderBubble, .nt-sleep-badge, .nt-sleep-left, .nt-sleep-toast';
+        const QUIET = '.osdTimeText, .osdPositionText, .osdDurationText, .sliderBubble, .nt-sleep-badge, .nt-sleep-left, .nt-sleep-toast, .upNextDialog-nextVideoText, .nt-upnext';
         new MutationObserver(records => {
             if (records.every(r => r.target.nodeType === 1 && r.target.closest(QUIET))) return;
             checkUser();
